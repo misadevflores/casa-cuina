@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  evolution-api:
+    image: davidsdeoliveira/evolution-api:latest
+    container_name: evolution-api
+    ports:
+      - "8080:8080"
+    environment:
+      - SERVER_URL=http://localhost:8080
+      - DIALECT=sqlite
+      - DATABASE_URL=sqlite:///./evolution.db
+      - DATABASE_PROVIDER=sqlite
+      - AUTHENTICATION_API_KEY=${EVOLUTION_API_KEY}
+      - WEBHOOK_GLOBAL_URL=${EVOLUTION_WEBHOOK_URL}
+      - WEBHOOK_GLOBAL_WEBHOOK_BY_EVENTS=false
+      - WEBHOOK_GLOBAL_ENABLED=true
+      - WEBHOOK_GLOBAL_EVENTS=MESSAGES_UPSERT,QRCODE_UPDATED,CONNECTION_UPDATE
+      - CONFIG_SESSION_PHONE_CLIENT=Evolution API
+      - CONFIG_SESSION_PHONE_NAME=Evolution API
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - ./evolution-data:/evolution/data
+      - ./evolution-instances:/evolution/instances
+    restart: unless-stopped
