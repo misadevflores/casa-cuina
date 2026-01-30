@@ -22,6 +22,7 @@ class CustomLink extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'order' => 'integer',
+        'type' => 'string',
     ];
 
     public function scopeActive($query)

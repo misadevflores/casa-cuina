@@ -18,7 +18,9 @@ class CustomLinkResource extends Resource
 {
     protected static ?string $model = CustomLink::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLink;
+
+    protected static ?string $navigationLabel = 'Enlaces Personalizados';
 
     protected static ?string $recordTitleAttribute = 'CustomLink';
 
