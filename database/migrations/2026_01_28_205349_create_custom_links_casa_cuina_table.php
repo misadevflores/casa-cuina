@@ -15,9 +15,11 @@ return new class extends Migration
            $table->id();
             $table->string('title');
             $table->string('icon')->nullable();
-            $table->string('url');
+            $table->string('url')->default('#');
             $table->boolean('is_active')->default(true);
             $table->integer('order')->default(0);
+            $table->boolean('type')->default(true);
+            $table->enum('variant', ['black', 'light'])->default('light');
             $table->timestamps();
         });
     }
