@@ -14,5 +14,7 @@ class Booking extends Model
         'customer_name',
         'phone_number',
         'notes',
+        'status',
+        'in_person',
     ];
 }

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Bookings\Schemas;
 
 use Carbon\Carbon;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TimePicker;
@@ -49,6 +50,18 @@ class BookingForm
                     ->label('Notas')
                     ->nullable()
                     ->maxLength(255),
+                Select::make('status')
+                    ->label('Estado')
+                    ->options([
+                        'pendiente' => 'Pendiente',
+                        'confirmado' => 'Confirmado',
+                        'cancelado' => 'Cancelado',
+                    ])
+                    ->default('pendiente')
+                    ->required(),
+                \Filament\Forms\Components\Toggle::make('in_person')
+                    ->label('En persona')
+                    ->default(true),
             ]);
     }
 }

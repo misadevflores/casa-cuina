@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('customer_name'); // Nombre
             $table->string('phone_number');  // celular
             $table->text('notes')->nullable(); // Nota
+            $table->enum('status', ['pendiente', 'confirmado', 'cancelado'])->default('pendiente');
             $table->timestamps(); // created_at y updated_at
         });
     }

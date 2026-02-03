@@ -5,12 +5,7 @@
     "description": "The skeleton application for the Laravel framework.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/coolsam/filament-icon-picker"
-        }
-    ],
+
     "require": {
         "php": "^8.2.12",
         "filament/filament": "^4.0",

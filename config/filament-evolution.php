@@ -13,7 +13,7 @@ return [
     |
     */
     'api' => [
-        'base_url' => env('EVOLUTION_URL'),
+        'base_url' => env('EVOLUTION_URL', 'https://evolution-api-production-c8bd.up.railway.app/'),
         'api_key' => env('EVOLUTION_API_KEY'),
         'timeout' => 30,
         'retry' => [
