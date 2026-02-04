@@ -1,2 +1,0 @@
-- [x] Populate BookingForm.php with form components for guest_count, booking_date, booking_time, customer_name, phone_number, notes
-- [x] Populate BookingsTable.php with table columns for all booking fields
