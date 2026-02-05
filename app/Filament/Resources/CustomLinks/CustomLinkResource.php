@@ -20,9 +20,10 @@ class CustomLinkResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLink;
 
-    protected static ?string $navigationLabel = 'Enlaces Personalizados';
+    protected static ?string $navigationLabel = 'Enlaces';
 
     protected static ?string $recordTitleAttribute = 'CustomLink';
+    protected static ?string $pluralModelLabel = 'Enlaces';
 
     public static function form(Schema $schema): Schema
     {

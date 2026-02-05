@@ -30,15 +30,14 @@ class CustomLinkForm
                                     ->live() // Hace que se actualice la vista al escribir
                                     ->maxLength(255),
 
-                                Forms\Components\TextInput::make('icon')
-                                    ->label('Icono (emoji)')
-                                    ->maxLength(10)
-                                    ->live()
-                                    ->placeholder('📅 🍽️ 🍷 ☕ 🎁'),
+                                    // IconPicker::make('icon')
+                                    //     ->label('Icono')
+                                    //     ->live(),
 
                                 Forms\Components\TextInput::make('url')
                                     ->label('URL')
-                                    ->url(),
+                                    ->url()
+                                    ->maxLength(255),
 
                                 Forms\Components\Toggle::make('is_active')
                                     ->label('Activo')
@@ -48,6 +47,15 @@ class CustomLinkForm
                                     ->label('Orden')
                                     ->numeric()
                                     ->default(0),
+
+                                Forms\Components\Toggle::make('type')
+                                    ->label('Tipo')
+                                    ->default(true),
+
+                                Forms\Components\Select::make('variant')
+                                    ->label('Variante')
+                                    ->options(['light' => 'Light', 'black' => 'Black'])
+                                    ->default('light'),
                             ]),
 
                         // Columna 2: La Vista Previa (Celular)

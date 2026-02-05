@@ -24,12 +24,9 @@ class EventChecklistsTable
                 TextColumn::make('created_at')->dateTime()->sortable(),
                 TextColumn::make('updated_at')->dateTime()->sortable(),
             ])
-            // ->filters([
-            //     TextFilter::make('name')
-            //         ->label('Nombre'),
-            //     TextFilter::make('service_description')
-            //         ->label('Descripción del Servicio'),
-            // ])
+            ->filters([
+               
+            ])
             ->recordActions([
                 EditAction::make(),
             ])

@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use Illuminate\Support\Facades\Log;
+use App\Services\WhatsAppService; // Importar el servicio
 use Illuminate\Http\Request;
 
 class BookingController extends Controller
 {
-    //
     public function store(Request $request)
     {
         // 1. Validar los datos que vienen de Vue.js
@@ -24,10 +25,19 @@ class BookingController extends Controller
         // 2. Crear la reserva
         $booking = Booking::create($validated);
 
-        // 3. Retornar respuesta al frontend
+        // 3. ENVIAR WHATSAPP (AQUÍ ESTÁ EL TRUCO)
+        // Usamos try-catch para que si falla la API de WhatsApp, la reserva NO se detenga
+        try {
+            app(WhatsAppService::class)->notificarReserva($booking);
+        } catch (\Exception $e) {
+            Log::error("Error enviando WhatsApp desde API: " . $e->getMessage());
+        }
+
+        // 4. Retornar respuesta al frontend
+        // Nota: He cambiado el código 210 por 201 (Created), que es el estándar
         return response()->json([
             'message' => 'Reserva creada con éxito',
             'data'    => $booking
-        ], 210);
+        ], 201);
     }
 }

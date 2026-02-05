@@ -20,9 +20,12 @@ class BookingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
+
     protected static ?string $navigationLabel = 'Reservas';
 
     protected static ?string $recordTitleAttribute = 'Booking';
+    protected static ?string $modelLabel = 'Reserva';
+    protected static ?string $pluralModelLabel = 'Reservas';
 
     public static function form(Schema $schema): Schema
     {

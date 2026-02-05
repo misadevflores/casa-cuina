@@ -20,6 +20,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use WallaceMartinss\FilamentEvolution\FilamentEvolutionPlugin;
 use CoolSam\FilamentIconPicker\FilamentIconPickerPlugin;
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 
 
 
@@ -52,6 +53,7 @@ class AdminPanelProvider extends PanelProvider
                 // FilamentInfoWidget::class,
             ])
             ->plugin(FilamentEvolutionPlugin::make())
+            ->plugin(FilamentShieldPlugin::make())
             // ->plugin(FilamentIconPickerPlugin::make())
             ->middleware([
                 EncryptCookies::class,
