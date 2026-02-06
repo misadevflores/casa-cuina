@@ -18,11 +18,11 @@ class CustomLinkForm
     {
         return $schema
             ->components([
-              Grid::make(2) // Dividimos en 2 columnas
+              Grid::make(12) // Dividimos en 2 columnas
                     ->schema([
                         // Columna 1: El Formulario
                         Section::make('Configuración del Link')
-                            ->columnSpan(1)
+                            ->columnSpan(['default' => 12, 'lg' => 7]) // 7 de 12 = 58.33% approx 60%
                             ->schema([
                                 Forms\Components\TextInput::make('title')
                                     ->label('Título')
@@ -55,15 +55,17 @@ class CustomLinkForm
                                 Forms\Components\Select::make('variant')
                                     ->label('Variante')
                                     ->options(['light' => 'Light', 'black' => 'Black'])
-                                    ->default('light'),
+                                    ->default('light')
+                                    ->live(),
                             ]),
 
                         // Columna 2: La Vista Previa (Celular)
                           Section::make('Vista Previa')
-                            ->columnSpan(1)
+                            ->columnSpan(['default' => 12, 'lg' => 5])
                             ->schema([
                                 ViewField::make('preview')
                                     ->view('filament.components.phone-preview')
+                                    ->columnSpanFull(),
                             ]),
                     ]),
             

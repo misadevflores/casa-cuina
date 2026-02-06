@@ -41,7 +41,7 @@ class UserForm
                 CheckboxList::make('roles')
                     ->label('Roles')
                     ->relationship('roles', 'name')
-                    ->options(Role::all()->pluck('name', 'name'))
+                    ->options(Role::all()->pluck('name', 'id'))
                     ->required()
                     ->rules(['required', 'array', 'min:1']),
             ]);

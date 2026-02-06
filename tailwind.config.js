@@ -8,6 +8,7 @@ export default {
         './resources/**/*.blade.php',
         './resources/**/*.js',
         './resources/**/*.vue',
+        './app/Filament/**/*.php', // Importante para clases dentro de tus Resources
     ],
     theme: {
         extend: {

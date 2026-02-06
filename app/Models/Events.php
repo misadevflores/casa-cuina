@@ -8,7 +8,7 @@ class Events extends Model
 {
     //
     protected $fillable = [
-        'nombre', 'celular', 'cantidad', 'evento', 'fecha',
-        'check_list', 'cantidad_guests', 'incio_time', 'end_time'
+        'name', 'phone', 'amount', 'event', 'date',
+        'check_list', 'amount_guests', 'start_time', 'end_time'
     ];
 }

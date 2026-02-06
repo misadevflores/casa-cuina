@@ -129,9 +129,248 @@ All API endpoints are prefixed with `/api/`. Assuming the application is running
 ## Error Handling
 If a record is not found (e.g., invalid ID), the API will return a 404 Not Found response with an error message.
 
+## 4. Events API
+
+### Routes
+- **GET** `/api/events` - List all events
+- **POST** `/api/events` - Create a new event
+
+### Example JSON Responses
+
+#### GET /api/events (Index)
+```json
+[
+  {
+    "id": 1,
+    "name": "Nombre del Evento",
+    "phone": "1234567890",
+    "amount": 10,
+    "event": "Tipo de Evento",
+    "date": "2023-12-31",
+    "check_list": "Lista de verificación",
+    "amount_guests": 20,
+    "start_time": "10:00:00",
+    "end_time": "12:00:00",
+    "created_at": "2023-01-01T00:00:00.000000Z",
+    "updated_at": "2023-01-01T00:00:00.000000Z"
+  }
+]
+```
+
+#### POST /api/events (Store)
+Request Body:
+```json
+{
+  "name": "Nombre del Evento",
+  "phone": "1234567890",
+  "amount": 10,
+  "event": "Tipo de Evento",
+  "date": "2023-12-31",
+  "check_list": "Lista de verificación",
+  "amount_guests": 20,
+  "start_time": "10:00:00",
+  "end_time": "12:00:00"
+}
+```
+
+Response:
+```json
+{
+  "message": "Evento creado con éxito",
+  "data": {
+    "id": 1,
+    "name": "Nombre del Evento",
+    "phone": "1234567890",
+    "amount": 10,
+    "event": "Tipo de Evento",
+    "date": "2023-12-31",
+    "check_list": "Lista de verificación",
+    "amount_guests": 20,
+    "start_time": "10:00:00",
+    "end_time": "12:00:00",
+    "created_at": "2023-01-01T00:00:00.000000Z",
+    "updated_at": "2023-01-01T00:00:00.000000Z"
+  }
+}
+```
+
+## 5. Brunch API
+
+### Routes
+- **GET** `/api/brunches` - List all brunches
+- **POST** `/api/brunches` - Create a new brunch
+
+### Example JSON Responses
+
+#### GET /api/brunches (Index)
+```json
+[
+  {
+    "id": 1,
+    "name": "Nombre del Brunch",
+    "phone": "1234567890",
+    "amount": 5,
+    "type": "Tipo de Brunch",
+    "date_branch": "2023-12-31",
+    "time_branch": "12:00:00",
+    "price": 50.00,
+    "created_at": "2023-01-01T00:00:00.000000Z",
+    "updated_at": "2023-01-01T00:00:00.000000Z"
+  }
+]
+```
+
+#### POST /api/brunches (Store)
+Request Body:
+```json
+{
+  "name": "Nombre del Brunch",
+  "phone": "1234567890",
+  "amount": 5,
+  "type": "Tipo de Brunch",
+  "date_branch": "2023-12-31",
+  "time_branch": "12:00:00",
+  "price": 50.00
+}
+```
+
+Response:
+```json
+{
+  "message": "Brunch creado con éxito",
+  "data": {
+    "id": 1,
+    "name": "Nombre del Brunch",
+    "phone": "1234567890",
+    "amount": 5,
+    "type": "Tipo de Brunch",
+    "date_branch": "2023-12-31",
+    "time_branch": "12:00:00",
+    "price": 50.00,
+    "created_at": "2023-01-01T00:00:00.000000Z",
+    "updated_at": "2023-01-01T00:00:00.000000Z"
+  }
+}
+```
+
+## 6. Booking API
+
+### Routes
+- **POST** `/api/bookings` - Create a new booking
+
+### Example JSON Responses
+
+#### POST /api/bookings (Store)
+Request Body:
+```json
+{
+  "guest_count": 4,
+  "booking_date": "2023-12-31",
+  "booking_time": "19:00",
+  "customer_name": "John Doe",
+  "phone_number": "1234567890",
+  "notes": "Special occasion"
+}
+```
+
+Response:
+```json
+{
+  "message": "Reserva creada con éxito",
+  "data": {
+    "id": 1,
+    "guest_count": 4,
+    "booking_date": "2023-12-31",
+    "booking_time": "19:00",
+    "customer_name": "John Doe",
+    "phone_number": "1234567890",
+    "notes": "Special occasion",
+    "status": null,
+    "in_person": null,
+    "created_at": "2023-01-01T00:00:00.000000Z",
+    "updated_at": "2023-01-01T00:00:00.000000Z"
+  }
+}
+```
+
+## 7. Settings API
+
+### Routes
+- **GET** `/api/settings` - List all settings
+- **GET** `/api/settings/{id}` - Get a specific setting by ID
+- **POST** `/api/settings` - Create a new setting
+
+### Example JSON Responses
+
+#### GET /api/settings (Index)
+```json
+[
+  {
+    "id": 1,
+    "name": "Casa Cuina",
+    "phone": "+1234567890",
+    "start_time": "09:00:00",
+    "end_time": "18:00:00",
+    "whatsapp_notify": true,
+    "logo": "logo.png",
+    "created_at": "2023-01-01T00:00:00.000000Z",
+    "updated_at": "2023-01-01T00:00:00.000000Z"
+  }
+]
+```
+
+#### GET /api/settings/{id} (Show)
+```json
+{
+  "id": 1,
+  "name": "Casa Cuina",
+  "phone": "+1234567890",
+  "start_time": "09:00:00",
+  "end_time": "18:00:00",
+  "whatsapp_notify": true,
+  "logo": "logo.png",
+  "created_at": "2023-01-01T00:00:00.000000Z",
+  "updated_at": "2023-01-01T00:00:00.000000Z"
+}
+```
+
+#### POST /api/settings (Store)
+Request Body:
+```json
+{
+  "name": "Casa Cuina",
+  "phone": "+1234567890",
+  "start_time": "09:00:00",
+  "end_time": "18:00:00",
+  "whatsapp_notify": true,
+  "logo": "logo.png"
+}
+```
+
+Response:
+```json
+{
+  "message": "Setting created successfully",
+  "data": {
+    "id": 1,
+    "name": "Casa Cuina",
+    "phone": "+1234567890",
+    "start_time": "09:00:00",
+    "end_time": "18:00:00",
+    "whatsapp_notify": true,
+    "logo": "logo.png",
+    "created_at": "2023-01-01T00:00:00.000000Z",
+    "updated_at": "2023-01-01T00:00:00.000000Z"
+  }
+}
+```
+
 ## Notes
 - All responses are in JSON format
 - Timestamps are in ISO 8601 format
 - The `cantidad` field in event_checklist_api is nullable and represents quantity
 - The `price` field in event_checklist_api is nullable and represents the price as a decimal
 - The `service_description` field in event_checklist_api is nullable and can contain text descriptions
+- For Events and Brunch APIs, all fields except `nombre` in Brunch are nullable
+- For Booking API, all fields except `notes` are required
+- Validation is applied on POST requests for Events, Brunch, and Booking APIs
