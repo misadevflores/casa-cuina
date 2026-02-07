@@ -38,4 +38,4 @@ Route::apiResource('brunches', BrunchController::class);
 
 Route::get('settings', [SettingController::class, 'index']);
 Route::get('settings/{id}', [SettingController::class, 'show']);
-Route::post('settings', [SettingController::class, 'store']);
+// Route::post('settings', [SettingController::class, 'store']);

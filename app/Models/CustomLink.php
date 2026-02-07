@@ -17,12 +17,14 @@ class CustomLink extends Model
         'url',
         'is_active',
         'order',
+        'type',
+        'variant',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
         'order' => 'integer',
-        'type' => 'string',
+        'type' => 'boolean',
     ];
 
     public function scopeActive($query)

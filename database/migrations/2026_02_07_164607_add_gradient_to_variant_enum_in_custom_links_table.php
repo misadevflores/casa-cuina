@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('settings', function (Blueprint $table) {
-            $table->timestamps();
+        Schema::table('custom_links_casa_cuina', function (Blueprint $table) {
+            //
         });
     }
 
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('settings', function (Blueprint $table) {
-            $table->dropTimestamps();
+        Schema::table('custom_links_casa_cuina', function (Blueprint $table) {
+            //
         });
     }
 };

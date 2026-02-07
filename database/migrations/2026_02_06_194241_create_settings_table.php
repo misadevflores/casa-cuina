@@ -14,10 +14,10 @@ return new class extends Migration
         Schema::create('settings', function (Blueprint $table) {
             $table->id();
             $table->string('name', 20)->nullable();
-            $table->integer('phone')->nullable();
+            $table->integer('phone',15)->nullable();
             $table->time('start_time')->nullable();
             $table->time('end_time')->nullable();
-            $table->integer('whatsapp_notify')->nullable();
+            $table->integer('whatsapp_notify', 15)->nullable();
             $table->string('logo', 255)->nullable();
              $table->timestamps();
         });
