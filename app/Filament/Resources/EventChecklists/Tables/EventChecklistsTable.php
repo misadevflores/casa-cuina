@@ -5,6 +5,7 @@ namespace App\Filament\Resources\EventChecklists\Tables;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -25,10 +26,11 @@ class EventChecklistsTable
                 TextColumn::make('updated_at')->dateTime()->sortable(),
             ])
             ->filters([
-               
+
             ])
             ->recordActions([
-                EditAction::make(),
+                ViewAction::make()->modal(),
+                EditAction::make()->modal(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

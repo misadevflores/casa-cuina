@@ -16,11 +16,9 @@ class SettingForm
     {
         return $schema
             ->components([
-                Tabs::make()
-                    ->tabs([
-                        Tab::make('General')
-                            ->schema([
-                                TextInput::make('name')
+             
+                       
+                TextInput::make('name')
                                     ->label('Nombre')
                                     ->placeholder('Ingrese el nombre')
                                     ->maxLength(20)
@@ -43,24 +41,13 @@ class SettingForm
                                     ->placeholder('Ingrese el número para notificaciones de WhatsApp')
                                     ->nullable(),
                                 FileUpload::make('logo')
-                                    ->label('Logo')
-                                    ->placeholder('Seleccione un logo')
+                                   ->label('Logo Institucional')
                                     ->image()
-                                    ->nullable(),
-                            ]),
-                        Tab::make('Event')
-                            ->schema([
-                                // Add fields for Event settings here if needed
-                            ]),
-                        Tab::make('EventChecklist')
-                            ->schema([
-                                // Add fields for EventChecklist settings here if needed
-                            ]),
-                        Tab::make('BuffetService')
-                            ->schema([
-                                // Add fields for BuffetService settings here if needed
-                            ]),
-                    ]),
+                                    ->imageEditor() // Permite recortar el logo
+                                    ->directory('settings')
+                                    ->columnSpanFull(), // El logo ocupa todo el ancho
             ]);
+                    
+           
     }
 }

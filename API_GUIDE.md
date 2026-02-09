@@ -161,15 +161,24 @@ If a record is not found (e.g., invalid ID), the API will return a 404 Not Found
 Request Body:
 ```json
 {
-  "name": "Nombre del Evento",
+ {
+    "name": "Nombre cliente",
   "phone": "1234567890",
   "amount": 10,
-  "event": "Tipo de Evento",
+  "event": "15 años",
   "date": "2023-12-31",
-  "check_list": "Lista de verificación",
+  "check_list": 
+  {
+    "decoracion": 1,
+    "luces inteligentes": 4,
+    "humo artificial": 1,
+    "sistema de sonido": 1
+  },
   "amount_guests": 20,
   "start_time": "10:00:00",
   "end_time": "12:00:00"
+
+  }
 }
 ```
 
@@ -219,7 +228,7 @@ Response:
   }
 ]
 ```
-
+vvv
 #### POST /api/brunches (Store)
 Request Body:
 ```json
@@ -264,6 +273,7 @@ Response:
 Request Body:
 ```json
 {
+  "codigo": "ABC12",
   "guest_count": 4,
   "booking_date": "2023-12-31",
   "booking_time": "19:00",
@@ -279,6 +289,7 @@ Response:
   "message": "Reserva creada con éxito",
   "data": {
     "id": 1,
+    "codigo": "ABC12",
     "guest_count": 4,
     "booking_date": "2023-12-31",
     "booking_time": "19:00",

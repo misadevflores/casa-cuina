@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Models\Setting;
 
 class WhatsAppService
 {
@@ -45,8 +46,9 @@ class WhatsAppService
         );
 
         // 2. MENSAJE AL ADMINISTRADOR
-        $adminPhone = env('ADMIN_WHATSAPP_NUMBER');
-        
+        $setting = Setting::first();
+        $adminPhone = $setting ? $setting->whatsapp_notify : env('ADMIN_WHATSAPP_NUMBER');
+
         if ($adminPhone) {
             // También aseguramos el código de país para el admin por si acaso
             $adminPhone = preg_replace('/\D/', '', $adminPhone);
@@ -66,10 +68,62 @@ class WhatsAppService
         }
     }
 
+    public function notificarEvento($evento)
+    {
+        if (!$this->instance || !$this->apikey) {
+            Log::error("WhatsAppService: Falta configuración.");
+            return;
+        }
+
+        // --- FORMATEAR NÚMERO DEL CLIENTE ---
+        $phone = preg_replace('/\D/', '', $evento->phone); // Quita todo lo que no sea número
+
+        // Si el número tiene 8 dígitos (típico de celular en Bolivia), le ponemos el 591
+        if (strlen($phone) === 8) {
+            $phone = '591' . $phone;
+        }
+
+        // --- FORMATEAR FECHA ---
+        $fechaFormateada = ($evento->date instanceof \DateTime)
+            ? $evento->date->format('d/m/Y')
+            : $evento->date;
+
+        // --- FORMATEAR CHECK_LIST ---
+        $checkListText = '';
+        if ($evento->check_list && is_array($evento->check_list)) {
+            $checkListText = "\n📋 *Check List:*\n";
+            foreach ($evento->check_list as $item => $quantity) {
+                $checkListText .= "  - {$item}: {$quantity}\n";
+            }
+        }
+
+        // 1. MENSAJE AL CLIENTE
+        $this->enviarTexto(
+            $phone,
+            "¡Hola {$evento->name}! Gracias por enviar tu cotización para el evento '{$evento->event}'. Hemos recibido toda la información y te contactaremos pronto para confirmar los detalles."
+        );
+
+        // 2. MENSAJE AL ADMINISTRADOR
+        $setting = Setting::first();
+        $adminPhone = $setting ? $setting->whatsapp_notify : env('ADMIN_WHATSAPP_NUMBER');
+
+        if ($adminPhone) {
+            // También aseguramos el código de país para el admin por si acaso
+            $adminPhone = preg_replace('/\D/', '', $adminPhone);
+            if (strlen($adminPhone) === 8) {
+                $adminPhone = '591' . $adminPhone;
+            }
+
+            $detalleAdmin = "🚨 *NUEVO EVENTO RECIBIDO*\n\n👤 *Cliente:* {$evento->name}\n📞 *Teléfono:* {$phone}\n🎉 *Evento:* {$evento->event}\n📅 *Fecha:* {$fechaFormateada}\n⏰ *Hora Inicio:* {$evento->start_time}\n⏰ *Hora Fin:* {$evento->end_time}\n👥 *Cantidad Invitados:* {$evento->amount_guests}\n" . $checkListText;
+
+            $this->enviarTexto($adminPhone, $detalleAdmin);
+        }
+    }
+
     private function enviarTexto($numero, $texto)
     {
         try {
-            return Http::timeout(10) // 10 seconds timeout
+            return Http::timeout(10)
                 ->withHeaders(['apikey' => $this->apikey])
                 ->post("{$this->baseUrl}/message/sendText/{$this->instance}", [
                     "number" => preg_replace('/[^0-9]/', '', $numero),

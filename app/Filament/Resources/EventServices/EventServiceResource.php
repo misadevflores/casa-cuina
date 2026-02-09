@@ -19,9 +19,12 @@ class EventServiceResource extends Resource
 {
     protected static ?string $model = EventService::class;
 
-    protected static UnitEnum|string|null $navigationGroup = 'Ajuste de Formulario';
+    protected static UnitEnum|string|null $navigationGroup = 'Configuracion';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
+    protected static ?string $navigationLabel = 'Configuracion Evento';
+    protected static ?string $modelLabel = 'Configuracion Eventos';
+    protected static ?string $pluralModelLabel = 'Configuraciones Eventos';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
@@ -46,7 +49,6 @@ class EventServiceResource extends Resource
     {
         return [
             'index' => ListEventServices::route('/'),
-            'create' => CreateEventService::route('/create'),
             'edit' => EditEventService::route('/{record}/edit'),
         ];
     }

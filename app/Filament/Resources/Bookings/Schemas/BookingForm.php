@@ -16,6 +16,11 @@ class BookingForm
     {
         return $schema
             ->components([
+                TextInput::make('codigo')
+                    ->label('Código')
+                    ->required()
+                    ->maxLength(5)
+                    ->unique(ignoreRecord: true),
                 TextInput::make('guest_count')
                     ->label('Número de personas')
                     ->required()

@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\EventServices\Tables;
 
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -32,7 +34,8 @@ class EventServicesTable
                     }),
             ])
             ->recordActions([
-                EditAction::make(),
+                ViewAction::make()->modal(),
+                EditAction::make()->modal(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

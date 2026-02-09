@@ -14,6 +14,7 @@ class BookingController extends Controller
     {
         // 1. Validar los datos que vienen de Vue.js
         $validated = $request->validate([
+            'codigo'        => 'required|string|max:5|unique:bookings,codigo',
             'guest_count'   => 'required|integer|min:1',
             'booking_date'  => 'required|date',
             'booking_time'  => 'required',
@@ -27,8 +28,10 @@ class BookingController extends Controller
 
         // 3. ENVIAR WHATSAPP (AQUÍ ESTÁ EL TRUCO)
         // Usamos try-catch para que si falla la API de WhatsApp, la reserva NO se detenga
+        $whatsappSent = false;
         try {
             app(WhatsAppService::class)->notificarReserva($booking);
+            $whatsappSent = true;
         } catch (\Exception $e) {
             Log::error("Error enviando WhatsApp desde API: " . $e->getMessage());
         }
@@ -37,6 +40,7 @@ class BookingController extends Controller
         // Nota: He cambiado el código 210 por 201 (Created), que es el estándar
         return response()->json([
             'message' => 'Reserva creada con éxito',
+            'send_wp' => $whatsappSent,
             'data'    => $booking
         ], 201);
     }

@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Get;
 use Filament\Tables\Columns\BadgeColumn;
@@ -23,6 +24,10 @@ class BookingsTable
     {
         return $table
             ->columns([
+                TextColumn::make('codigo')
+                    ->label('Código')
+                    ->sortable()
+                    ->searchable(),
                 // TextColumn::make('id')
                 // ->label('ID')
                 // ->sortable(),
@@ -50,7 +55,7 @@ class BookingsTable
                     ->label('Cliente')
                     ->searchable(),
                 TextColumn::make('phone_number')
-                    ->label('Telefono')
+                    ->label('Celular')
                     ->searchable(),
                 TextColumn::make('notes')
                     ->label('Notas')
@@ -125,9 +130,11 @@ class BookingsTable
                     // }),
             ])
             ->recordActions([
-                EditAction::make(),
+                ViewAction::make()->modal(),
+                EditAction::make()->modal(),
             ])
             ->toolbarActions([
+                // CreateAction::make()->modal(),
                 \Filament\Actions\Action::make('generateReport')
                     ->label('Generar Reporte General')
                     ->icon('heroicon-o-document-chart-bar')

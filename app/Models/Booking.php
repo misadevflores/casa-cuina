@@ -8,6 +8,7 @@ use App\Observers\BookingObserver;
 class Booking extends Model
 {
     protected $fillable = [
+        'codigo',
         'guest_count',
         'booking_date',
         'booking_time',

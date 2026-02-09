@@ -19,7 +19,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use WallaceMartinss\FilamentEvolution\FilamentEvolutionPlugin;
-use CoolSam\FilamentIconPicker\FilamentIconPickerPlugin;
+use Wallacemartinss\FilamentIconPicker\FilamentIconPickerPlugin;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 
 
@@ -34,10 +34,26 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->colors([
-                'primary' => Color::Amber,
+                // Recomendación: 'Orange' o 'Amber' para gastronomía (estimula el apetito/energía)
+                // O mantener 'Indigo/Blue' si buscas algo más corporativo.
+                'primary' => Color::Amber, 
+                
+                'danger'  => Color::Rose,     // Más moderno que el Red estándar
+                'gray'    => Color::Slate,    // Un gris más limpio y profesional que Zinc
+                'info'    => Color::Cyan, 
+                'success' => Color::Emerald,
+                'warning' => Color::Yellow,
             ])
+            ->registration() // Si quieres que nuevos empleados se registren
+            ->passwordReset()
+            ->emailVerification()
+            ->profile() // Genera automáticamente la página de "Mi Perfil"
+            ->authGuard('web')
+            ->unsavedChangesAlerts() // Avisa al usuario si intenta cerrar sin guardar
+            ->font('Poppins') // Una fuente geométrica y legible para comandas
+            ->favicon(asset('images/favicon.png'))
              ->default()
-            ->topNavigation() // Activa la barra superior en lugar de lateral
+            // ->topNavigation() // Activa la barra superior en lugar de lateral
             ->brandName('Casa Cuina')
             
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
@@ -54,7 +70,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->plugin(FilamentEvolutionPlugin::make())
             ->plugin(FilamentShieldPlugin::make())
-            // ->plugin(FilamentIconPickerPlugin::make())
+            ->plugin(FilamentIconPickerPlugin::make())
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -66,8 +82,13 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            // Optimización para Restaurantes:
+            ->sidebarCollapsibleOnDesktop() // Maximiza el espacio para ver tablas de pedidos
+            ->databaseNotifications()       // ¡Vital para recibir avisos de nuevos pedidos!
+            ->spa()                        // Navegación ultra rápida sin recargar página
             ->authMiddleware([
                 Authenticate::class,
             ]);
+            
     }
 }

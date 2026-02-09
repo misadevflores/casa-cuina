@@ -19,9 +19,12 @@ class BuffetServiceResource extends Resource
 {
     protected static ?string $model = BuffetService::class;
 
-    protected static UnitEnum|string|null $navigationGroup = 'Ajuste de Formulario';
+   protected static UnitEnum|string|null $navigationGroup = 'Configuracion';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
+    protected static ?string $navigationLabel = 'Configuracion brunch';
+    protected static ?string $modelLabel = 'Configuracion brunch';
+    protected static ?string $pluralModelLabel = 'Configuraciones brunches';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
@@ -46,7 +49,6 @@ class BuffetServiceResource extends Resource
     {
         return [
             'index' => ListBuffetServices::route('/'),
-            'create' => CreateBuffetService::route('/create'),
             'edit' => EditBuffetService::route('/{record}/edit'),
         ];
     }

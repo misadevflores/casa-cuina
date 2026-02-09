@@ -8,8 +8,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
-use Wallacemartinss\FilamentIconPicker\Forms\Components\IconPickerField;
-use CoolSam\FilamentIconPicker\Schemas\Components\IconPicker;
+use WallaceMartinss\FilamentIconPicker\Forms\Components\IconPicker;
 use Filament\Forms\Components\Placeholder;
 
 class CustomLinkForm
@@ -22,7 +21,7 @@ class CustomLinkForm
                     ->schema([
                         Section::make('Configuración del Link')
                             ->schema([
-                                Grid::make(2)
+                                Grid::make(3)
                                     ->schema([
                                         Forms\Components\TextInput::make('title')
                                             ->label('Título del Link')
@@ -31,22 +30,25 @@ class CustomLinkForm
                                             ->live()
                                             ->maxLength(255),
 
-                                        IconPickerField::make('icon')
-                                            ->label('Select an Icon')
+                                        IconPicker::make('icon')
+                                            ->label('Icono')
+                                            ->placeholder('Selecciona un icono')
+                                            ->sets(['lucide'])
                                             ->searchable()
+                                            ->live()
                                             ->required(),
-
-                                        // IconPicker::make('icon')
-                                        //     ->label('Icono')
-                                        //     ->placeholder('Selecciona un icono')
-                                        //     ->sets(['lucide'])
-                                        //     ->live(),
 
                                         Forms\Components\TextInput::make('url')
                                             ->label('URL')
                                             ->placeholder('https://ejemplo.com')
                                             ->url()
+                                            ->required()
                                             ->maxLength(255),
+
+                                        Forms\Components\Textarea::make('description')
+                                            ->label('Descripción')
+                                            ->placeholder('Descripción opcional del link')
+                                            ->maxLength(500),
 
                                         Forms\Components\Toggle::make('is_active')
                                             ->label('Activo')
@@ -66,7 +68,6 @@ class CustomLinkForm
                                             ->options([
                                                 'light' => 'Light',
                                                 'black' => 'Black',
-                                                'gradient' => 'Gradient',
                                             ])
                                             ->default('light')
                                             ->live(),

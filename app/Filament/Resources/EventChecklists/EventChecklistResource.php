@@ -20,7 +20,7 @@ class EventChecklistResource extends Resource
     protected static ?string $model = EventChecklist::class;
 
     // En EventChecklistResource, EventServiceResource y BuffetServiceResource
-    protected static UnitEnum|string|null $navigationGroup = 'Ajuste de Formulario';
+    protected static UnitEnum|string|null $navigationGroup = 'Configuracion';
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
     protected static ?int $navigationSort = 2;
 
@@ -51,7 +51,6 @@ class EventChecklistResource extends Resource
     {
         return [
             'index' => ListEventChecklists::route('/'),
-            'create' => CreateEventChecklist::route('/create'),
             'edit' => EditEventChecklist::route('/{record}/edit'),
         ];
     }

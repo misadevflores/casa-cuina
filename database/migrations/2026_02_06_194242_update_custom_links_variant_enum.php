@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('custom_links_casa_cuina', function (Blueprint $table) {
             $table->dropColumn('variant');
-            $table->enum('variant', ['black', 'light', 'gradient'])->default('light');
+            $table->enum('variant', ['black', 'light'])->default('light');
         });
     }
 
