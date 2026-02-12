@@ -20,8 +20,7 @@ class EventController extends Controller
     {
         $validated = $request->validate([
             'name' => 'nullable|string|max:255',
-            'phone' => 'nullable|string|max:10',
-            'amount' => 'nullable|integer',
+            'phone' => 'nullable|string|max:20',
             'event' => 'nullable|string|max:255',
             'date' => 'nullable|date',
             'check_list' => 'nullable|array',

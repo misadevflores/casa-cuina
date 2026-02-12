@@ -52,8 +52,10 @@ class CustomLinksTable
                 //
             ])
             ->recordActions([
+                \Filament\Actions\ViewAction::make()->modal(),
                 EditAction::make(),
             ])
+            ->recordAction('view')
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

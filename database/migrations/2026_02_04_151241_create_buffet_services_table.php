@@ -13,8 +13,20 @@ return new class extends Migration
     {
         Schema::create('buffet_services_api', function (Blueprint $table) {
             $table->id();
-            $table->string('type');
-            $table->timestamps();
+            $table->string('type'); // Ejemplo: 'Desayuno', 'Almuerzo'
+            
+            // Horarios
+            $table->time('start_time')->nullable();
+            $table->time('end_time')->nullable();
+            
+            // Cantidades
+            $table->integer('starting_quantity')->nullable();
+            $table->integer('ending_quantity')->nullable();
+            
+            // Estados Lógicos
+            $table->boolean('exception_status')->default(false)->nullable();
+            $table->boolean('is_active')->default(true); // Activo o "Eliminado"
+            $table->timestamps(); // Crea created_at y updated_at
         });
     }
 

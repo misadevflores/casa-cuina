@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         //
+        $middleware->validateCsrfTokens(except: [
+        'api/whatsapp-webhook', // Ajusta a la ruta que pongas en routes/api.php
+         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

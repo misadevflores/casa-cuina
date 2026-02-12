@@ -12,9 +12,7 @@ return [
     | Example: ['heroicons', 'tabler', 'fontawesome']
     |
     */
-    'allowed_sets' => [
-        'lucide',
-    ],
+    'allowed_sets' => [],
 
     /*
     |--------------------------------------------------------------------------
@@ -36,10 +34,10 @@ return [
     |
     */
     'columns' => [
-        'default' => 4,
-        'sm' => 6,
-        'md' => 8,
-        'lg' => 10,
+        'default' => 6,
+        'sm' => 8,
+        'md' => 10,
+        'lg' => 12,
     ],
 
     /*
@@ -51,7 +49,7 @@ return [
     | Options: 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl'
     |
     */
-    'modal_size' => '3xl',
+    'modal_size' => '4xl',
 
     /*
     |--------------------------------------------------------------------------

@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -18,21 +19,42 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use App\Models\Setting;
 use WallaceMartinss\FilamentEvolution\FilamentEvolutionPlugin;
-use Wallacemartinss\FilamentIconPicker\FilamentIconPickerPlugin;
+
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
-
-
+use Illuminate\Support\Facades\Storage;
 
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+
+    // 1. Intentamos obtener la configuración de la base de datos
+    // Usamos try-catch o un chequeo simple por si la tabla aún no existe (migraciones)
+    $settings = null;
+    try {
+        $settings = Setting::first();
+    } catch (\Exception $e) {
+        // Silenciamos si hay error al migrar
+    }
+
+    // 2. Definimos la lógica del logo
+    $logoPath = $settings?->logo;
+    
+    // Si hay un logo guardado, generamos la URL, si no, una por defecto
+    $brandLogo = $logoPath 
+        ? Storage::url($logoPath) 
+        : asset('logo/logo-cuina.png');
+
         return $panel
             ->default()
             ->id('admin')
             ->path('admin')
             ->login()
+
+            
+            // ->login(Login::class)
             ->colors([
                 // Recomendación: 'Orange' o 'Amber' para gastronomía (estimula el apetito/energía)
                 // O mantener 'Indigo/Blue' si buscas algo más corporativo.
@@ -44,7 +66,7 @@ class AdminPanelProvider extends PanelProvider
                 'success' => Color::Emerald,
                 'warning' => Color::Yellow,
             ])
-            ->registration() // Si quieres que nuevos empleados se registren
+            // ->registration() // Si quieres que nuevos empleados se registren
             ->passwordReset()
             ->emailVerification()
             ->profile() // Genera automáticamente la página de "Mi Perfil"
@@ -54,7 +76,9 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('images/favicon.png'))
              ->default()
             // ->topNavigation() // Activa la barra superior en lugar de lateral
-            ->brandName('Casa Cuina')
+            ->brandName($settings?->name ?? '') // También puedes dinamizar el nombre
+            ->brandLogo($brandLogo)
+            ->brandLogoHeight('4rem') // Puedes usar rem, px o em
             
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -70,7 +94,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->plugin(FilamentEvolutionPlugin::make())
             ->plugin(FilamentShieldPlugin::make())
-            ->plugin(FilamentIconPickerPlugin::make())
+
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Brunch;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
+use App\Services\WhatsAppService;
 
 class BrunchController extends Controller
 {
@@ -18,18 +20,28 @@ class BrunchController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:10',
+            'phone' => 'nullable|string|max:20',
             'amount' => 'nullable|integer',
             'type' => 'nullable|string|max:255',
             'date_branch' => 'nullable|date',
-            'time_branch' => 'nullable|date_format:H:i',
+            'time_branch' => 'nullable|date_format:H:i:s',
             'price' => 'nullable|numeric',
         ]);
 
         $brunch = Brunch::create($validated);
 
+        // Send WhatsApp notification synchronously but without delay
+        $whatsappSent = false;
+        try {
+            app(WhatsAppService::class)->notificarBrunch($brunch);
+            $whatsappSent = true;
+        } catch (\Exception $e) {
+            Log::error("Error enviando WhatsApp desde API: " . $e->getMessage());
+        }
+
         return response()->json([
             'message' => 'Brunch creado con éxito',
+            'send_wp' => $whatsappSent,
             'data' => $brunch
         ], 201);
     }
@@ -45,11 +57,11 @@ class BrunchController extends Controller
         $brunch = Brunch::findOrFail($id);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:10',
+            'phone' => 'nullable|string|max:20',
             'amount' => 'nullable|integer',
             'type' => 'nullable|string|max:255',
             'date_branch' => 'nullable|date',
-            'time_branch' => 'nullable|date_format:H:i',
+            'time_branch' => 'nullable|date_format:H:i:s',
             'price' => 'nullable|numeric',
         ]);
 

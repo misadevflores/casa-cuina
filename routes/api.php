@@ -10,7 +10,7 @@ use App\Http\Controllers\Api\BuffetServiceController;
 use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\BrunchController;
 use App\Http\Controllers\Api\SettingController;
-
+use App\Http\Controllers\WhatsAppWebhookController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -39,3 +39,6 @@ Route::apiResource('brunches', BrunchController::class);
 Route::get('settings', [SettingController::class, 'index']);
 Route::get('settings/{id}', [SettingController::class, 'show']);
 // Route::post('settings', [SettingController::class, 'store']);
+
+
+Route::post('/whatsapp-webhook', [WhatsAppWebhookController::class, 'handle']);

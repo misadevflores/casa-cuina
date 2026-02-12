@@ -30,8 +30,11 @@ class EventChecklistsTable
             ])
             ->recordActions([
                 ViewAction::make()->modal(),
-                EditAction::make()->modal(),
+               EditAction::make()
+                ->modal() // Forzamos a que sea un modal
+                ->slideOver(), // Opcional: para que salga del lateral
             ])
+            ->recordAction('view')
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

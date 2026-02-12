@@ -37,6 +37,7 @@ class EventServicesTable
                 ViewAction::make()->modal(),
                 EditAction::make()->modal(),
             ])
+            ->recordAction('view')
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

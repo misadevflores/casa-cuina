@@ -41,6 +41,11 @@ class UsersTable
             ->filters([
                 //
             ])
+            ->recordActions([
+                \Filament\Actions\ViewAction::make()->modal(),
+                EditAction::make(),
+            ])
+            ->recordAction('view')
             ->actions([
                 EditAction::make(),
             ])

@@ -14,14 +14,13 @@ return new class extends Migration
         Schema::create('events', function (Blueprint $table) {
            $table->id();
             $table->string('name')->nullable();
-            $table->string('phone', 10)->nullable();
-            $table->integer('amount')->nullable();
-            $table->string('event')->nullable();
+             $table->string('phone',20);
             $table->date('date')->nullable();
-            $table->text('check_list')->nullable();
+            $table->json('check_list')->nullable();
             $table->integer('amount_guests')->nullable();
-            $table->time('start_time')->nullable(); // Corregido según tu SQL
+            $table->time('start_time')->nullable();
             $table->time('end_time')->nullable();
+            $table->string('note')->nullable();
             $table->timestamps();
         });
     }

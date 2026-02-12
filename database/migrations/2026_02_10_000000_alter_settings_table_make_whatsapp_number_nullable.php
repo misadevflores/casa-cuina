@@ -12,7 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('settings', function (Blueprint $table) {
-            $table->string('phone', 20)->nullable()->change();
             $table->string('whatsapp_notify', 20)->nullable()->change();
         });
     }
@@ -23,8 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('settings', function (Blueprint $table) {
-            $table->integer('phone', 15)->nullable()->change();
-            $table->integer('whatsapp_notify', 15)->nullable()->change();
+            $table->string('whatsapp_notify', 20)->change();
         });
     }
 };

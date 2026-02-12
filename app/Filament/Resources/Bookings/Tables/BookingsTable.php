@@ -133,6 +133,7 @@ class BookingsTable
                 ViewAction::make()->modal(),
                 EditAction::make()->modal(),
             ])
+            ->recordAction('view')
             ->toolbarActions([
                 // CreateAction::make()->modal(),
                 \Filament\Actions\Action::make('generateReport')

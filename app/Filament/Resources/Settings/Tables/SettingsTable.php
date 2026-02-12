@@ -28,11 +28,9 @@ class SettingsTable
                     ->label('Start Time'),
                 TextColumn::make('end_time')
                     ->label('End Time'),
-                IconColumn::make('whatsapp_notify')
-                    ->label('WhatsApp Notify')
-                    ->boolean(),
-                ImageColumn::make('logo')
-                    ->label('Logo'),
+                TextColumn::make('whatsapp_notify')
+                    ->label('WhatsApp Notify'),
+               
             ])
             ->filters([
                 //
@@ -41,6 +39,7 @@ class SettingsTable
                 ViewAction::make()->modal(),
                 EditAction::make()->modal(),
             ])
+            ->recordAction('view')
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

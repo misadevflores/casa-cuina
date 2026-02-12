@@ -14,12 +14,13 @@ return new class extends Migration
         Schema::create('brunches', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('phone', 10)->nullable();
+            $table->string('phone',20);
             $table->integer('amount')->nullable();
             $table->string('type')->nullable();
             $table->date('date_branch')->nullable();
             $table->time('time_branch')->nullable();
             $table->decimal('price', 10, 2)->nullable();
+            $table->string('note')->nullable();
             $table->timestamps();
         });
     }
