@@ -5,6 +5,7 @@ namespace App\Filament\Resources\CustomLinks\Tables;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ReorderAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -13,12 +14,14 @@ class CustomLinksTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->reorderable('order')
+            ->defaultSort('order', 'asc')
             ->columns([
                 TextColumn::make('icon')
                     ->label('Icono')
                     ->sortable()
-                    ->searchable()
-                    ->size(24),
+                    ->searchable(),
+                    // ->icon(),
 
                 TextColumn::make('title')
                     ->label('Título')
@@ -51,6 +54,10 @@ class CustomLinksTable
             ->filters([
                 //
             ])
+            ->headerActions([
+                // ReorderAction::make(),
+            ])
+            
             ->recordActions([
                 \Filament\Actions\ViewAction::make()->modal(),
                 EditAction::make(),

@@ -51,4 +51,9 @@ class EventResource extends Resource
             'edit' => EditEvent::route('/{record}/edit'),
         ];
     }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return Events::whereDate('date', today())->count();
+    }
 }

@@ -51,4 +51,9 @@ class BrunchResource extends Resource
             'edit' => EditBrunch::route('/{record}/edit'),
         ];
     }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return Brunch::whereDate('date_branch', today())->count();
+    }
 }

@@ -9,6 +9,8 @@ export default {
         './resources/**/*.js',
         './resources/**/*.vue',
         './app/Filament/**/*.php', // Importante para clases dentro de tus Resources
+        './vendor/filament/**/*.blade.php',
+        './vendor/wallacemartinss/filament-icon-picker/resources/views/**/*.blade.php',
         './vendor/mallardduck/blade-lucide-icons/resources/views/**/*.blade.php',
     ],
     theme: {

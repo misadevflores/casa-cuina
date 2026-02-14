@@ -12,6 +12,7 @@ use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
+use Wallacemartinss\FilamentIconPicker\Forms\Components\IconPickerField;
 use Filament\Forms\Components\Select;
 
 
@@ -25,10 +26,10 @@ class CustomLinkForm
                     ->schema([
                         Section::make('Configuración del Link')
                             ->schema([
-                                Grid::make(3)
+                                Grid::make(1)
                                     ->schema([
                                         TextInput::make('title')
-                                            ->label('Título del Link')
+                                            ->label('Nombre del enlase')
                                             ->placeholder('Ej: Reservar Ahora')
                                             ->required()
                                             ->live()
@@ -41,11 +42,25 @@ class CustomLinkForm
                                         //     ->searchable()
                                         //     ->live()
                                         //     ->required(),
+                                        IconPickerField::make('icon')
+                                       ->label('Select an Icon')
+                                            ->searchable()
+                                            ->live()
+                                            // ->sets(['lucide'])
+                                            // ->preload() // Carga los iconos al abrir para evitar que se rompa el layout
+                                            ->modalSize('4xl')
+                                            ->columns([
+                                                'default' => 4,
+                                                'lg' => 8,
+                                            ])
+                                            ->required(),
+
 
                                         TextInput::make('url')
                                             ->label('URL')
                                             ->placeholder('https://ejemplo.com')
                                             ->url()
+                                            // ->default('#')
                                             ->required()
                                             ->maxLength(255),
 

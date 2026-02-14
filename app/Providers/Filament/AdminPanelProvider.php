@@ -21,7 +21,8 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use App\Models\Setting;
 use WallaceMartinss\FilamentEvolution\FilamentEvolutionPlugin;
-
+use Filament\Support\Facades\FilamentView;
+use Illuminate\Support\HtmlString;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Illuminate\Support\Facades\Storage;
 
@@ -78,7 +79,7 @@ class AdminPanelProvider extends PanelProvider
             // ->topNavigation() // Activa la barra superior en lugar de lateral
             ->brandName($settings?->name ?? '') // También puedes dinamizar el nombre
             ->brandLogo($brandLogo)
-            ->brandLogoHeight('4rem') // Puedes usar rem, px o em
+            ->brandLogoHeight('5rem') // Puedes usar rem, px o em
             
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -106,6 +107,56 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+
+            //   acomodando  los icono de lucide
+           ->renderHook(
+            'panels::head.done',
+            fn () => new HtmlString('
+                <style>
+                    /* 1. Ataca a cualquier SVG que esté dentro del buscador o el picker */
+                    .fi-icon-picker-field-option-icon svg,
+                    .fi-icon-picker-field-preview-icon svg,
+                    .fi-modal svg, 
+                    [class*="filament-icon-picker"] svg {
+                        width: 24px !important;
+                        height: 24px !important;
+                        max-width: 24px !important;
+                        max-height: 24px !important;
+                        display: block;
+                    }
+
+                    /* 2. Forzar cuadrícula en el modal del plugin de Wallace Martins */
+                    .fi-modal-content .grid, 
+                    .fi-icon-picker-field-options {
+                        display: grid !important;
+                        grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)) !important;
+                        gap: 12px !important;
+                        padding: 1rem !important;
+                    }
+
+                    /* 3. Evitar que el buscador se rompa */
+                    .fi-modal-content input {
+                        margin-bottom: 1.5rem !important;
+                    }
+
+                    /* 4. Estilo para el botón del icono (evita que el botón sea gigante) */
+                    .fi-icon-picker-field-option {
+                        aspect-ratio: 1 / 1 !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        border: 1px solid #e5e7eb !important;
+                        border-radius: 0.5rem !important;
+                        transition: all 0.2s;
+                    }
+
+                    .fi-icon-picker-field-option:hover {
+                        background-color: #f3f4f6 !important;
+                        border-color: #d1d5db !important;
+                    }
+                </style>
+            ')
+        )
             // Optimización para Restaurantes:
             ->sidebarCollapsibleOnDesktop() // Maximiza el espacio para ver tablas de pedidos
             ->databaseNotifications()       // ¡Vital para recibir avisos de nuevos pedidos!
