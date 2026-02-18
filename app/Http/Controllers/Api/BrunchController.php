@@ -19,13 +19,16 @@ class BrunchController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
-            'amount' => 'nullable|integer',
-            'type' => 'nullable|string|max:255',
-            'date_branch' => 'nullable|date',
-            'time_branch' => 'nullable|date_format:H:i:s',
-            'price' => 'nullable|numeric',
+            'name'           => 'required|string|max:255',
+            'phone'          => 'required|string|max:20', // Validado como string por seguridad
+            'amount'         => 'nullable|integer|max:99999',
+            'service_type'   => 'nullable|string|max:255',
+            'date_branch'    => 'nullable|date',
+            'start_time'     => 'nullable|date_format:H:i:s',
+            'end_time'       => 'nullable|date_format:H:i:s',
+            'price'          => 'nullable|numeric',
+            'note'           => 'nullable|string',
+            'whatsapp_text'  => 'nullable|array',
         ]);
 
         $brunch = Brunch::create($validated);
@@ -56,13 +59,16 @@ class BrunchController extends Controller
     {
         $brunch = Brunch::findOrFail($id);
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
-            'amount' => 'nullable|integer',
-            'type' => 'nullable|string|max:255',
-            'date_branch' => 'nullable|date',
-            'time_branch' => 'nullable|date_format:H:i:s',
-            'price' => 'nullable|numeric',
+            'name'           => 'required|string|max:255',
+            'phone'          => 'nullable|string|max:20', // Validado como string por seguridad
+            'amount'         => 'nullable|integer|max:99999',
+            'service_type'   => 'nullable|string|max:255',
+            'date_branch'    => 'nullable|date',
+            'start_time'     => 'nullable|date_format:H:i:s',
+            'end_time'       => 'nullable|date_format:H:i:s',
+            'price'          => 'nullable|numeric',
+            'note'           => 'nullable|string',
+            'whatsapp_text'  => 'nullable|array',
         ]);
 
         $brunch->update($validated);

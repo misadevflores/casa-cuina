@@ -233,14 +233,20 @@ vvv
 Request Body:
 ```json
 {
-  "name": "Nombre del Brunch",
-  "phone": "1234567890",
-  "amount": 5,
-  "type": "Tipo de Brunch",
-  "date_branch": "2023-12-31",
-  "time_branch": "12:00:00",
-  "price": 50.00
-}
+    "id": 1,
+    "name": "Maria Hurtado Garcia",
+    "phone": "59162153126",
+    "amount": 7,
+    "service_type": "Brunch Sabatino",
+    "date_branch": "2026-02-21",
+    "start_time": "12:00:00",
+    "end_time": "16:00:00",
+    "price": "875.00",
+    "note": "Cliente frecuente, prefiere mesa cerca de la ventana",
+    "Whatsapp_text":"",
+    "created_at": "2026-02-18T18:11:55.000000Z",
+    "updated_at": "2026-02-18T18:11:56.000000Z"
+  }
 ```
 
 Response:

@@ -16,11 +16,13 @@ return new class extends Migration
             $table->string('name');
             $table->string('phone',20);
             $table->integer('amount')->nullable();
-            $table->string('type')->nullable();
+            $table->string('service_type')->nullable(); // Buffet, Brunch, Evento
             $table->date('date_branch')->nullable();
-            $table->time('time_branch')->nullable();
-            $table->decimal('price', 10, 2)->nullable();
+            $table->time('start_time')->nullable();
+            $table->time('end_time')->nullable();
+            $table->decimal('price', 10, 2)->nullable()->default(0);
             $table->string('note')->nullable();
+             $table->json('whatsapp_text')->nullable();
             $table->timestamps();
         });
     }

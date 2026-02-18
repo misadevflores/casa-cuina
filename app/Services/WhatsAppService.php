@@ -240,5 +240,24 @@ class WhatsAppService
         }
     }
 
-   
+    /**
+     * Reemplaza los marcadores en el texto con los valores proporcionados
+     * 
+     * @param string $texto Texto con marcadores {campo}
+     * @param array $datos Array asociativo con los valores a reemplazar
+     * @return string Texto con los marcadores reemplazados
+     */
+    protected function reemplazarMarcadores($texto, $datos)
+    {
+        if (empty($texto) || empty($datos)) {
+            return $texto;
+        }
+
+        foreach ($datos as $clave => $valor) {
+            $marcador = '{' . $clave . '}';
+            $texto = str_replace($marcador, $valor ?? '', $texto);
+        }
+
+        return $texto;
+    }
 }
