@@ -5,9 +5,8 @@ namespace App\Filament\Resources\Brunches\Tables;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\Filter;
+use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -16,22 +15,45 @@ class BrunchesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->defaultSort('date_branch', 'desc')
             ->defaultSort('start_time', 'desc')
-            ->paginated([10, 25, 50, 100])
+            ->paginated([10])
+            ->poll('5s')
             ->columns([
-                ViewColumn::make('name')
+                TextColumn::make('index')
+                    ->label('#')
+                    ->rowIndex(),
+                TextColumn::make('code')
+                    ->label('Código')
+                    ->searchable()
+                    ->sortable()
+                    ->color(fn ($record) => $record->isLatest ? 'danger' : null),
+                TextColumn::make('name')
                     ->label('Nombre')
-                    ->view('filament.tables.columns.name-with-badge')
                     ->searchable()
                     ->sortable(),
+                BadgeColumn::make('status')
+                    ->label('Estado')
+                    ->colors([
+                        'warning' => 'pending',
+                        'info' => 'waiting_payment',
+                        'success' => 'paid',
+                        'primary' => 'confirmed',
+                    ])
+                    ->formatStateUsing(fn ($state) => match($state) {
+                        'pending' => 'Pendiente',
+                        'waiting_payment' => 'Esperando Pago',
+                        'paid' => 'Pagado',
+                        'confirmed' => 'Confirmado',
+                        default => $state,
+                    }),
                 TextColumn::make('phone')
                     ->label('Teléfono')
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('amount')
-                    ->label('Monto')
-                    ->money('USD')
+                    ->label('Invitados')
                     ->sortable()
                     ->toggleable(),
                 TextColumn::make('service_type')
@@ -51,14 +73,14 @@ class BrunchesTable
                     ->toggleable(),
                 TextColumn::make('price')
                     ->label('Precio')
-                    ->money('USD')
+                    ->money('BOB')
                     ->sortable()
                     ->toggleable(),
-                TextColumn::make('status')
-                    ->label('Precio')
-                    ->money('USD')
+                TextColumn::make('created_at')
+                    ->label('Creado')
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('service_type')

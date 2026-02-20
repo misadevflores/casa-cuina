@@ -12,11 +12,19 @@ class EventsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
+            ->defaultSort('date', 'desc')
+            ->paginated([10])
+            ->poll('5s')
             ->columns([
+                TextColumn::make('index')
+                    ->label('#')
+                    ->rowIndex(),
                 TextColumn::make('name')
                     ->label('Nombre')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->color(fn ($record) => $record->isLatest ? 'danger' : null),
                 TextColumn::make('phone')
                     ->label('Teléfono')
                     ->searchable(),
@@ -29,7 +37,7 @@ class EventsTable
                     ->searchable(),
                 TextColumn::make('date')
                     ->label('Fecha')
-                    ->date()
+                    ->date('d/m/Y')
                     ->sortable(),
                 TextColumn::make('amount_guests')
                     ->label('Invitados')
@@ -37,17 +45,22 @@ class EventsTable
                     ->sortable(),
                 TextColumn::make('start_time')
                     ->label('Inicio')
-                    ->time(),
+                    ->time('H:i'),
                 TextColumn::make('end_time')
                     ->label('Fin')
-                    ->time(),
+                    ->time('H:i'),
+                TextColumn::make('created_at')
+                    ->label('Creado')
+                    ->dateTime('d/m/Y H:i')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 //
             ])
             ->recordActions([
-                \Filament\Actions\ViewAction::make()->modal(),
-                \Filament\Actions\EditAction::make()->modal(),
+                ViewAction::make()->modal(),
+                EditAction::make()->modal(),
             ])
             ->recordAction('view')
             ->actions([

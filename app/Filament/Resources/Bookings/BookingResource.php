@@ -57,4 +57,8 @@ class BookingResource extends Resource
             'edit' => EditBooking::route('/{record}/edit'),
         ];
     }
+    public static function getNavigationBadge(): ?string
+    {
+        return Booking::whereDate('booking_date', today())->count();
+    }
 }

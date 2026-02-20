@@ -17,24 +17,24 @@ class EventForm
             ->components([
                 TextInput::make('name')
                     ->label('Nombre')
-                    ->required()
+                    ->nullable()
                     ->maxLength(255),
                 TextInput::make('phone')
                     ->label('Teléfono')
-                    ->required()
-                    ->maxLength(50),
+                    ->nullable()
+                    ->numeric()
+                    ->maxLength(20),
                 TextInput::make('amount')
                     ->label('Monto')
-                    ->required()
-                    ->numeric()
-                    ->minValue(0),
+                    ->nullable()
+                    ->numeric(),
                 TextInput::make('event')
                     ->label('Evento')
-                    ->required()
+                    ->nullable()
                     ->maxLength(255),
                 DatePicker::make('date')
                     ->label('Fecha')
-                    ->required()
+                    ->nullable()
                     ->minDate(Carbon::today()),
                 Textarea::make('check_list')
                     ->label('Lista de verificación')
@@ -42,17 +42,20 @@ class EventForm
                     ->rows(4),
                 TextInput::make('amount_guests')
                     ->label('Cantidad de invitados')
-                    ->required()
-                    ->numeric()
-                    ->minValue(1),
+                    ->nullable()
+                    ->numeric(),
                 TimePicker::make('start_time')
                     ->label('Hora de inicio')
-                    ->required()
+                    ->nullable()
                     ->minutesStep(30),
                 TimePicker::make('end_time')
                     ->label('Hora de fin')
-                    ->required()
+                    ->nullable()
                     ->minutesStep(30),
+                TextInput::make('note')
+                    ->label('Notas')
+                    ->nullable()
+                    ->maxLength(225),
             ]);
     }
 }

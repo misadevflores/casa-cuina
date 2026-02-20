@@ -19,12 +19,20 @@ class Booking extends Model
         'in_person',
     ];
 
-    // ESTO ES LO QUE FALTA PARA EVITAR EL ERROR 500
     protected $casts = [
         'booking_date' => 'date',
     ];
+    
     protected static function booted()
     {
-        // static::observe(BookingObserver::class); // Commented out to prevent duplication and warnings
+        // static::observe(BookingObserver::class);
+    }
+
+    /**
+     * Accessor para determinar si este registro es el más reciente.
+     */
+    public function getIsLatestAttribute(): bool
+    {
+        return $this->id === static::max('id');
     }
 }

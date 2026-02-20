@@ -25,6 +25,8 @@ class Brunch extends Model
         'voucher_path',
         'status',
         'whatsapp_text', // El campo JSON que guarda adultos, niños, total, etc.
+        'adults',
+        'children', 
     ];
 
     /**
@@ -41,15 +43,17 @@ class Brunch extends Model
     ];
 
 
-    protected static function booted()
+   protected static function booted()
     {
         static::creating(function ($brunch) {
-            // Genera un código único tipo B-74A2
-            $brunch->code = 'BRU-' . strtoupper(Str::random(2));
+            // Usamos un rango de 1000 a 9999 (4 dígitos) para garantizar 9,000 combinaciones
+            $numero = rand(1000, 9999);
+            $brunch->code = 'BRX-' . $numero;
             
-            // Asegurarse de que el código no exista (raro pero posible)
+            // Verificación de unicidad: Nunca saldrá del bucle hasta hallar uno libre
             while (self::where('code', $brunch->code)->exists()) {
-                $brunch->code = 'BRU-' . strtoupper(Str::random(2));
+                $numero = rand(1000, 9999);
+                $brunch->code = 'BRX-' . $numero;
             }
         });
     }

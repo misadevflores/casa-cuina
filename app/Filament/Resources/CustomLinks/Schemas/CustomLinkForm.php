@@ -11,6 +11,7 @@ use Filament\Schemas\Components\IconPicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+
 use Filament\Forms\Components\Toggle;
 use Wallacemartinss\FilamentIconPicker\Forms\Components\IconPickerField;
 use Filament\Forms\Components\Select;
@@ -43,7 +44,7 @@ class CustomLinkForm
                                         //     ->live()
                                         //     ->required(),
                                         IconPickerField::make('icon')
-                                       ->label('Select an Icon')
+                                            ->label('Select an Icon')
                                             ->searchable()
                                             ->live()
                                             // ->sets(['lucide'])
@@ -64,10 +65,7 @@ class CustomLinkForm
                                             ->required()
                                             ->maxLength(255),
 
-                                        Textarea::make('description')
-                                            ->label('Descripción')
-                                            ->placeholder('Descripción opcional del link')
-                                            ->maxLength(500),
+                                       
 
                                         Toggle::make('is_active')
                                             ->label('Activo')

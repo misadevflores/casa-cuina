@@ -15,36 +15,33 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-// use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
-use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
 
 class BookingsTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
+            ->defaultSort('booking_date', 'desc')
+            ->defaultSort('booking_time', 'desc')
+            ->paginated([10])
+            ->poll('5s')
             ->columns([
+                TextColumn::make('index')
+                    ->label('#')
+                    ->rowIndex(),
                 TextColumn::make('codigo')
                     ->label('Código')
                     ->sortable()
-                    ->searchable(),
-                // TextColumn::make('id')
-                // ->label('ID')
-                // ->sortable(),
-                   TextColumn::make('guest_count')
+                    ->searchable()
+                    ->color(fn ($record) => $record->isLatest ? 'danger' : null),
+                TextColumn::make('guest_count')
                     ->label('Comensales')
-                    ->badge() // Crea el diseño de pastilla
-                    ->color('gray') // Define el color fijo para todas las filas
+                    ->badge()
+                    ->color('gray')
                     ->sortable(),
-                // TextColumn::make('guest_count')
-                //     ->label('Número de personas')
-                //      ->colors([
-                //         // 'success' => true,
-                //         'gray' => false,
-                //     ])
-                //     ->sortable(),
                 TextColumn::make('booking_date')
-                    ->label('Fecha ')
+                    ->label('Fecha')
                     ->formatStateUsing(fn ($state) => Carbon::parse($state)->format('d/m/Y'))
                     ->sortable(),
                 TextColumn::make('booking_time')
@@ -77,7 +74,7 @@ class BookingsTable
                     ->formatStateUsing(fn ($state) => $state ? 'En persona' : 'Remoto'),
                 TextColumn::make('created_at')
                     ->label('Creado')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
@@ -121,13 +118,7 @@ class BookingsTable
                         '4' => '4',
                         '5' => '5',
                         '6' => '6+',
-                    ])
-                    // ->query(function (Builder $query, array $data): Builder {
-                    //     if ($data['value'] === '6+') {
-                    //         return $query->where('guest_count', '>=', 6);
-                    //     }
-                    //     return $query->where('guest_count', $data['value']);
-                    // }),
+                    ]),
             ])
             ->recordActions([
                 ViewAction::make()->modal(),
@@ -135,7 +126,6 @@ class BookingsTable
             ])
             ->recordAction('view')
             ->toolbarActions([
-                // CreateAction::make()->modal(),
                 \Filament\Actions\Action::make('generateReport')
                     ->label('Generar Reporte General')
                     ->icon('heroicon-o-document-chart-bar')
@@ -183,7 +173,6 @@ class BookingsTable
                             ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => $get('report_type') === 'day'),
                     ])
                     ->action(function (array $data) {
-                        // Logic to generate report based on type
                         $reportType = $data['report_type'];
                         $message = 'Reporte generado exitosamente';
 
@@ -208,9 +197,6 @@ class BookingsTable
                             ->success()
                             ->send();
                     }),
-                // ExportAction::make()
-                //     ->label('Exportar a Excel')
-                //     ->icon('heroicon-o-arrow-down-tray'),
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),

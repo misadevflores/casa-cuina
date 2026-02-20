@@ -30,11 +30,12 @@ return new class extends Migration
             // paid: envió el comprobante (esperando que el admin vea el banco)
             // confirmed: el administrador validó el dinero y cerró la reserva
             $table->string('voucher_path')->nullable();
-            $table->enum('status', ['pending', 'waiting_payment', 'paid', 'confirmed'])
+            $table->enum('status', ['pending', 'waiting_payment', 'paid', 'confirmed','cancelled'])
                 ->default('pending');
            
             $table->json('whatsapp_text')->nullable();
-            
+            $table->integer('adults')->nullable();
+            $table->integer('children')->nullable();
             $table->timestamps();
         });
     }

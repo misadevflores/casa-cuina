@@ -25,7 +25,8 @@ use Filament\Support\Facades\FilamentView;
 use Illuminate\Support\HtmlString;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Illuminate\Support\Facades\Storage;
-
+use Filament\Support\Assets\Css;
+use Filament\Support\Facades\FilamentAsset;
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
@@ -107,7 +108,10 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
-
+            ->assets([
+                // Forzamos la carga del CSS del selector de iconos
+                Css::make('filament-icon-picker-styles', asset('vendor/filament-icon-picker/icon-picker.css')),
+            ])
             //   acomodando  los icono de lucide
            ->renderHook(
             'panels::head.done',

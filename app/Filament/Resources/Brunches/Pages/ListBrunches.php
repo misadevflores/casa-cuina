@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Brunches\Pages;
 
 use App\Filament\Resources\Brunches\BrunchResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListBrunches extends ListRecords
@@ -13,7 +13,7 @@ class ListBrunches extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make()->modal(),
         ];
     }
 }

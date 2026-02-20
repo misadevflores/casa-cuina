@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('events', function (Blueprint $table) {
            $table->id();
             $table->string('name')->nullable();
-             $table->string('phone',20);
+            $table->string('code')->unique(); // Identificador amigable (EX4200)
+            $table->string('phone',20);
             $table->date('date')->nullable();
             $table->json('check_list')->nullable();
             $table->integer('amount_guests')->nullable();

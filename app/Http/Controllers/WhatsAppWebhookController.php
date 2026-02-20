@@ -88,6 +88,9 @@ class WhatsAppWebhookController extends Controller
 
                 $brunch->whatsapp_text = ['paso' => 'esperando_voucher', 'total' => $total];
                 $brunch->price = $total;
+                $brunch->adults= $adultos;
+                $brunch->children = $ninos;
+                $brunch->status = 'waiting_payment';
                 $brunch->save();
 
                 $whatsAppService->enviarMensajeBot($remoteJid, "✅ *RESUMEN DE TU PEDIDO*\n\n👤 Adultos: {$adultos}\n👶 Niños: {$ninos}\n💰 *TOTAL: {$total} Bs.*");
@@ -101,6 +104,7 @@ class WhatsAppWebhookController extends Controller
             if ($estado['paso'] === 'esperando_voucher') {
                 if ($esImagen) {
                     $brunch->status = 'paid';
+                    
                     $brunch->whatsapp_text = ['paso' => 'finalizado'];
                     $brunch->save();
 
