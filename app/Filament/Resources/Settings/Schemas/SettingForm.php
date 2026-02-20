@@ -120,7 +120,7 @@ class SettingForm
                                                     ->placeholder('+591 7XXX XXXX')
                                                     ->tel()
                                                     ->maxLength(20)
-                                                    ->helperText('Ah este numero se le notificara registro del cliente (solo agrega tu numero)'),
+                                                    ->helperText('Ah este numero se le notificara registro del cliente (solo agrega tu numero) este numero no deve estar vinculado con la API de Whatsapp'),
                                             ]),
                                     ]),
 
@@ -135,7 +135,7 @@ class SettingForm
                                                     ->directory('settings/whatsapp-qr')
                                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                                     ->maxSize(2048)
-                                                    ->helperText('Sube la imagen del QR para conectar WhatsApp'),
+                                                    ->helperText('Sube la imagen del QR  para  que tu cliente puedan realizar el pago '),
 
                                                 \Filament\Forms\Components\DatePicker::make('qr_expiration_date')
                                                     ->label('Fecha de Caducidad')
@@ -210,6 +210,7 @@ class SettingForm
                                                     ->image()
                                                     ->imageEditor()
                                                     ->disk('public')
+                                                    ->directory('logo/')
                                                     ->visibility('public') 
                                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                                     ->maxSize(2048)

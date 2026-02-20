@@ -5,6 +5,9 @@ namespace App\Services;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Setting;
+use App\Models\Brunch;
+use App\Models\Booking;
+use App\Models\Events;
 use App\Models\WhatsAppInstance;
 
 class WhatsAppService
@@ -43,15 +46,30 @@ class WhatsAppService
             ? $reserva->booking_date->format('d/m/Y')
             : $reserva->booking_date;
 
-        // 1. MENSAJE AL CLIENTE
-        $this->enviarMensajeBot(
-            $phone,
-            "¡Hola *{$reserva->customer_name}*! 🍽️ Tu reserva en Casa Cuina para la fecha *{$fechaFormateada}* a las *{$reserva->booking_time}* ha sido creada con éxito. ¡Te esperamos!"
-        );
+        // --- FORMATEAR HORA A 24 HORAS ---
+        $horaFormateada = $this->formatearHora24($reserva->booking_time);
+
+        // Obtener configuración
+        $setting = Setting::first();
+
+        // 1. MENSAJE AL CLIENTE (usando mensaje personalizable)
+        $mensajeCliente = $setting && $setting->message_reserva_cliente 
+            ? $this->reemplazarMarcadores($setting->message_reserva_cliente, [
+                'nombre' => $reserva->customer_name,
+                'fecha' => $fechaFormateada,
+                'hora' => $horaFormateada,
+                'codigo' => $reserva->codigo ?? '',
+                'personas' => $reserva->guest_count ?? '',
+                'notas' => $reserva->notes ?? ''
+            ])
+            : "¡Hola *{$reserva->customer_name}*! 🍽️ Tu reserva en Casa Cuina para la fecha *{$fechaFormateada}* a las *{$horaFormateada}* ha sido creada con éxito. ¡Te esperamos!";
+
+        $this->enviarMensajeBot($phone, $mensajeCliente);
 
         // 2. MENSAJE AL ADMINISTRADOR
-        $setting = Setting::first();
+        $detalleAdmin = '';
         $adminPhone = $setting ? $setting->whatsapp_notify : env('ADMIN_WHATSAPP_NUMBER');
+       
 
         if ($adminPhone) {
             // También aseguramos el código de país para el admin por si acaso
@@ -65,7 +83,7 @@ class WhatsAppService
                             "👤 *Cliente:* {$reserva->customer_name}\n" .
                             "📞 *Teléfono:* {$phone}\n" .
                             "📅 *Fecha:* {$fechaFormateada}\n" .
-                            "⏰ *Hora:* {$reserva->booking_time}\n" .
+                            "⏰ *Hora:* {$horaFormateada}\n" .
                             "👥 *Personas:* {$reserva->guest_count}\n" .
                             "📝 *Notas:* " . ($reserva->notes ?? 'Ninguna');
 
@@ -94,6 +112,10 @@ class WhatsAppService
             ? $evento->date->format('d/m/Y')
             : $evento->date;
 
+        // --- FORMATEAR HORAS A 24 HORAS ---
+        $horaInicioFormateada = $this->formatearHora24($evento->start_time);
+        $horaFinFormateada = $this->formatearHora24($evento->end_time);
+
         // --- FORMATEAR CHECK_LIST ---
         $checkListText = '';
         if ($evento->check_list && is_array($evento->check_list)) {
@@ -105,18 +127,29 @@ class WhatsAppService
 
         $success = true;
 
-        // 1. MENSAJE AL CLIENTE
-        $responseCliente = $this->enviarMensajeBot(
-            $phone,
-            "¡Hola {$evento->name}! Gracias por enviar tu cotización para el evento *{$evento->event}*. Hemos recibido toda la información y te contactaremos pronto para confirmar los detalles."
-        );
+        // Obtener configuración
+        $setting = Setting::first();
+
+        // 1. MENSAJE AL CLIENTE (usando mensaje personalizable)
+        $mensajeCliente = $setting && $setting->message_evento_cliente 
+            ? $this->reemplazarMarcadores($setting->message_evento_cliente, [
+                'nombre' => $evento->name,
+                'evento' => $evento->event,
+                'fecha' => $fechaFormateada,
+                'hora_inicio' => $horaInicioFormateada,
+                'hora_fin' => $horaFinFormateada,
+                'invitados' => $evento->amount_guests ?? ''
+            ])
+            : "¡Hola {$evento->name}! Gracias por enviar tu cotización para el evento *{$evento->event}*. Hemos recibido toda la información y te contactaremos pronto para confirmar los detalles.";
+
+        $responseCliente = $this->enviarMensajeBot($phone, $mensajeCliente);
         if (!$responseCliente || !$responseCliente->successful()) {
             $success = false;
             Log::error("Error enviando WhatsApp al cliente: " . ($responseCliente ? $responseCliente->body() : 'No response'));
         }
 
         // 2. MENSAJE AL ADMINISTRADOR
-        $setting = Setting::first();
+        $detalleAdmin = '';
         $adminPhone = $setting ? $setting->whatsapp_notify : env('ADMIN_WHATSAPP_NUMBER');
 
         if ($adminPhone) {
@@ -126,7 +159,7 @@ class WhatsAppService
                 $adminPhone = '591' . $adminPhone;
             }
 
-            $detalleAdmin = "🚨 *NUEVO EVENTO RECIBIDO*\n\n👤 *Cliente:* {$evento->name}\n📞 *Teléfono:* {$phone}\n🎉 *Evento:* {$evento->event}\n📅 *Fecha:* {$fechaFormateada}\n⏰ *Hora Inicio:* {$evento->start_time}\n⏰ *Hora Fin:* {$evento->end_time}\n👥 *Cantidad Invitados:* {$evento->amount_guests}\n" . $checkListText;
+            $detalleAdmin = "🚨 *NUEVO EVENTO RECIBIDO*\n\n👤 *Cliente:* {$evento->name}\n📞 *Teléfono:* {$phone}\n🎉 *Evento:* {$evento->event}\n📅 *Fecha:* {$fechaFormateada}\n⏰ *Hora Inicio:* {$horaInicioFormateada}\n⏰ *Hora Fin:* {$horaFinFormateada}\n👥 *Cantidad Invitados:* {$evento->amount_guests}\n" . $checkListText;
 
 
             $responseAdmin = $this->enviarMensajeBot($adminPhone, $detalleAdmin);
@@ -149,9 +182,16 @@ class WhatsAppService
 
         // 2. Inicializar estado en la base de datos (Columna 'note')
         $brunch->update([
-            'note' => json_encode(['paso' => 'inicio'])
+            'whatsapp_text' => json_encode(['paso' => 'inicio'])
         ]);
+        
+        // Obtener configuración
+        $setting = Setting::first();
+        $adminPhone = $setting ? $setting->whatsapp_notify : env('ADMIN_WHATSAPP_NUMBER');
+        $setting_adultos = $setting ? $setting->precio_adulto : 125;
+        $setting_ninos = $setting ? $setting->precio_nino : 80;
 
+        
         // 3. Preparar datos del cliente
         $phone = preg_replace('/\D/', '', $brunch->phone);
         if (strlen($phone) === 8) { $phone = '591' . $phone; }
@@ -160,27 +200,46 @@ class WhatsAppService
             ? $brunch->date_branch->format('d/m/Y')
             : ($brunch->date_branch ?? 'No definida');
 
-        // 4. Enviar mensajes al CLIENTE
-        $mensajeBienvenida = "¡Hola *{$brunch->name}*! 👋\n\n" .
-                            "Confirmamos tu solicitud para el brunch: *{$brunch->type}*.\n" .
-                            "📅 *Fecha:* {$fechaFormateada}\n" .
-                            "👥 *Reserva para:* {$brunch->amount} personas.\n\n" .
-                            "Hemos recibido tus datos correctamente.";
+        // --- FORMATEAR HORAS A 24 HORAS ---
+        $horaInicioFormateada = $this->formatearHora24($brunch->start_time);
+        $horaFinFormateada = $this->formatearHora24($brunch->end_time);
+
+        // Calcular total a pagar
+        $totalPagar = ($brunch->adults * $setting_adultos) + ($brunch->children * $setting_ninos);
+        $tipoBrunch = $brunch->type ?? $brunch->service_type ?? 'Brunch';
+
+        // 4. Enviar mensajes al CLIENTE (usando mensaje personalizable)
+        $mensajeBienvenida = $setting && $setting->message_brunch_cliente 
+            ? $this->reemplazarMarcadores($setting->message_brunch_cliente, [
+                'nombre' => $brunch->name,
+                'tipo' => $tipoBrunch,
+                'fecha' => $fechaFormateada,
+                'hora' => $horaInicioFormateada,
+                'hora_fin' => $horaFinFormateada,
+                'personas' => $brunch->amount ?? '',
+                'adultos' => $brunch->adults ?? '',
+                'ninos' => $brunch->children ?? '',
+                'total_pagar' => $totalPagar
+            ])
+            : "¡Hola *{$brunch->name}*! 👋\n\n" .
+              "Confirmamos tu solicitud para el: *{$tipoBrunch}*.\n" .
+              "📅 *Fecha:* {$fechaFormateada}\n" .
+              "👥 *Reserva para:* {$brunch->amount} personas.\n\n" .
+              "Hemos recibido tus datos correctamente.";
         
         $this->enviarMensajeBot($phone, $mensajeBienvenida);
 
+        $textoPago = '';
         $textoPago = "🎫 *¡EVITA FILAS PAGANDO POR ADELANTADO!*\n\n" .
                     "Puedes comprar tus manillas ahora mismo:\n" .
-                    "• Adultos: 125 Bs.\n" .
-                    "• Menores (2-10 años): 80 Bs.\n\n" .
+                    "• Adultos: {$setting_adultos} Bs.\n" .
+                    "• Menores (2-10 años): {$setting_ninos} Bs.\n\n" .
                     "👉 *¿Deseas comprar tus manillas ahora?*\n" .
                     "Responde con la palabra *SI* para iniciar el pedido.";
 
         $responseCliente = $this->enviarMensajeBot($phone, $textoPago);
 
-        // 5. NOTIFICACIÓN AL ADMINISTRADOR
-        $setting = \App\Models\Setting::first();
-        $adminPhone = $setting ? $setting->whatsapp_notify : env('ADMIN_WHATSAPP_NUMBER');
+        $detalleAdmin = '';
 
         if ($adminPhone) {
             $adminPhoneClean = preg_replace('/\D/', '', $adminPhone);
@@ -189,9 +248,10 @@ class WhatsAppService
             $detalleAdmin = "🚨 *NUEVO BRUNCH RECIBIDO*\n\n" .
                             "👤 *Cliente:* {$brunch->name}\n" .
                             "📞 *Teléfono:* {$phone}\n" .
-                            "🍽️ *Tipo:* {$brunch->type}\n" .
+                            "🍽️ *Tipo:* {$tipoBrunch}\n" .
                             "📅 *Fecha:* {$fechaFormateada}\n" .
-                            "⏰ *Hora:* {$brunch->time_branch}\n" .
+                            "⏰ *Hora inicio:* {$horaInicioFormateada}\n" .
+                            "⏰ *Hora final:* {$horaFinFormateada}\n" .
                             "👥 *Personas:* {$brunch->amount}\n" .
                             "📝 *Notas:* " . ($brunch->notes ?? 'Ninguna');
                            
@@ -259,5 +319,137 @@ class WhatsAppService
         }
 
         return $texto;
+    }
+
+    /**
+     * Formatea la hora a formato 24 horas (solo hora y minuto)
+     * 
+     * @param string|\DateTime $hora La hora a formatear
+     * @return string Hora formateada en formato 24 horas (ej: 14:30)
+     */
+    protected function formatearHora24($hora)
+    {
+        if (empty($hora)) {
+            return '';
+        }
+
+        try {
+            // Si es un objeto DateTime, lo convertimos directamente
+            if ($hora instanceof \DateTime) {
+                return $hora->format('H:i');
+            }
+
+            // Si es una cadena, intentamos parsearla
+            $dateTime = \DateTime::createFromFormat('H:i:s', $hora);
+            if ($dateTime === false) {
+                $dateTime = \DateTime::createFromFormat('H:i', $hora);
+            }
+            if ($dateTime === false) {
+                return $hora; // Devolvemos original si no podemos parsear
+            }
+            
+            return $dateTime->format('H:i');
+        } catch (\Exception $e) {
+            return $hora;
+        }
+    }
+
+    /**
+     * Formatea la fecha en español (ej: Lunes, 02 de noviembre, 2026)
+     * 
+     * @param string|\DateTime $fecha La fecha a formatear
+     * @return string Fecha formateada en español
+     */
+    protected function formatearFechaEs($fecha)
+    {
+        if (empty($fecha)) {
+            return '';
+        }
+
+        try {
+            // Convertir a DateTime si es necesario
+            $dateTime = $fecha instanceof \DateTime ? $fecha : new \DateTime($fecha);
+            
+            // Arrays con los nombres en español
+            $dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            $meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            
+            $diaSemana = $dias[$dateTime->format('w')];
+            $diaMes = $dateTime->format('d');
+            $mes = $meses[$dateTime->format('n')];
+            $anio = $dateTime->format('Y');
+            
+            return sprintf('%s, %s de %s, %s', $diaSemana, $diaMes, $mes, $anio);
+        } catch (\Exception $e) {
+            return $fecha;
+        }
+    }
+
+    public function enviarResumenDiarioAdmin()
+    {
+        if (!$this->instance || !$this->apikey) return;
+
+        $hoy = date('Y-m-d');
+        $setting = Setting::first();
+        $adminPhone = $setting ? $setting->whatsapp_notify : env('ADMIN_WHATSAPP_NUMBER');
+
+        if (!$adminPhone) return;
+
+        // 1. Carga de datos (Ajusta los nombres de modelos si varían)
+        $brunches = Brunch::whereDate('date_branch', $hoy)->get();
+        $reservas = Booking::whereDate('booking_date', $hoy)->get(); 
+        $eventos  = Events::whereDate('date', $hoy)->get();
+
+        // Si no hay nada en ninguna tabla, no molestamos al admin
+        if ($brunches->isEmpty() && $reservas->isEmpty() && $eventos->isEmpty()) return;
+
+        // 2. Construcción del Mensaje Único
+        $mensaje = "📋 *REPORTE MAESTRO - " . date('d/m/Y') . "*\n";
+        $mensaje .= "__________________________\n\n";
+
+        $totalPersonas = 0;
+
+        // --- SECCIÓN BRUNCHES ---
+        if ($brunches->isNotEmpty()) {
+            $mensaje .= "🍳 *BRUNCHES:* (" . $brunches->count() . ")\n";
+            foreach ($brunches as $b) {
+                $status = ($b->status === 'confirmed') ? '✅' : '⏳';
+                $mensaje .= "• {$status} {$b->name} | {$b->amount}p | {$this->formatearHora24($b->start_time)}\n";
+                $totalPersonas += $b->amount;
+            }
+            $mensaje .= "\n";
+        }
+
+        // --- SECCIÓN RESERVAS ---
+        if ($reservas->isNotEmpty()) {
+            $mensaje .= "🍽️ *RESERVAS DE MESA:* (" . $reservas->count() . ")\n";
+            foreach ($reservas as $r) {
+                $mensaje .= "• 📍 {$r->customer_name} | {$r->guest_count}p | {$this->formatearHora24($r->booking_time)}\n";
+                $totalPersonas += $r->guest_count;
+            }
+            $mensaje .= "\n";
+        }
+
+        // --- SECCIÓN EVENTOS ---
+        if ($eventos->isNotEmpty()) {
+            $mensaje .= "🎉 *EVENTOS:* (" . $eventos->count() . ")\n";
+            foreach ($eventos as $e) {
+                $mensaje .= "• ✨ {$e->event} | {$e->name} | " . $this->formatearHora24($e->start_time) . "\n";
+                // Si los eventos tienen cantidad de invitados, súmalos aquí también
+                if(isset($e->amount_guests)) $totalPersonas += $e->amount_guests;
+            }
+            $mensaje .= "\n";
+        }
+
+        // --- TOTALES ---
+        $mensaje .= "__________________________\n";
+        $mensaje .= "👥 *TOTAL COMENSALES HOY:* {$totalPersonas}\n\n";
+        $mensaje .= "🚀 _¡Buen servicio, equipo!_";
+
+        // 3. Envío
+        $adminPhone = preg_replace('/\D/', '', $adminPhone);
+        if (strlen($adminPhone) === 8) $adminPhone = '591' . $adminPhone;
+
+        return $this->enviarMensajeBot($adminPhone, $mensaje);
     }
 }

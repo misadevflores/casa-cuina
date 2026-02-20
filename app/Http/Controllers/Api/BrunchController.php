@@ -12,30 +12,46 @@ class BrunchController extends Controller
 {
     public function index()
     {
-        $brunches = Brunch::all();
+        // Ordenar por los más recientes suele ser mejor para la API
+        $brunches = Brunch::orderBy('created_at', 'desc')->get();
         return response()->json($brunches);
     }
 
-    public function store(Request $request)
+   public function store(Request $request)
     {
         $validated = $request->validate([
             'name'           => 'required|string|max:255',
-            'phone'          => 'required|string|max:20', // Validado como string por seguridad
-            'amount'         => 'nullable|integer|max:99999',
-            'service_type'   => 'nullable|string|max:255',
-            'date_branch'    => 'nullable|date',
-            'start_time'     => 'nullable|date_format:H:i:s',
-            'end_time'       => 'nullable|date_format:H:i:s',
+            'phone'          => 'required|string|max:20',
+            'amount'         => 'required|integer|min:1|max:99999',
+            'service_type'   => 'required|string|max:255',
+            'date_branch'    => 'required|date',
+            'start_time'     => 'required', 
+            'end_time'       => 'nullable',
             'price'          => 'nullable|numeric',
             'note'           => 'nullable|string',
-            'whatsapp_text'  => 'nullable|array',
+            
+            // Campos de Control
+            'status'         => 'nullable|string|in:pending,waiting_payment,paid,confirmed', 
+            'whatsapp_text'  => 'nullable|array', 
+            'voucher_path'   => 'nullable|string',
         ]);
 
+        // Aseguramos valores por defecto si la API no los envía
+        if (!isset($validated['status'])) {
+            $validated['status'] = 'pending';
+        }
+        
+        if (!isset($validated['whatsapp_text'])) {
+            $validated['whatsapp_text'] = ['paso' => 'inicio'];
+        }
+
+        // El 'code' se generará automáticamente en el Booted del Modelo
         $brunch = Brunch::create($validated);
 
-        // Send WhatsApp notification synchronously but without delay
+        // Notificación de WhatsApp
         $whatsappSent = false;
         try {
+            // Usamos el servicio para disparar el primer mensaje del bot
             app(WhatsAppService::class)->notificarBrunch($brunch);
             $whatsappSent = true;
         } catch (\Exception $e) {
@@ -44,8 +60,9 @@ class BrunchController extends Controller
 
         return response()->json([
             'message' => 'Brunch creado con éxito',
+            'code'    => $brunch->code, // Devolvemos el código generado para el frontend
             'send_wp' => $whatsappSent,
-            'data' => $brunch
+            'data'    => $brunch
         ], 201);
     }
 
@@ -59,16 +76,20 @@ class BrunchController extends Controller
     {
         $brunch = Brunch::findOrFail($id);
         $validated = $request->validate([
-            'name'           => 'required|string|max:255',
-            'phone'          => 'nullable|string|max:20', // Validado como string por seguridad
-            'amount'         => 'nullable|integer|max:99999',
-            'service_type'   => 'nullable|string|max:255',
-            'date_branch'    => 'nullable|date',
-            'start_time'     => 'nullable|date_format:H:i:s',
-            'end_time'       => 'nullable|date_format:H:i:s',
+          'name'           => 'required|string|max:255',
+            'phone'          => 'required|string|max:20',
+            'amount'         => 'required|integer|min:1|max:99999',
+            'service_type'   => 'required|string|max:255',
+            'date_branch'    => 'required|date',
+            'start_time'     => 'required', // A veces el formato H:i:s es estricto, puedes dejarlo como string o date_format:H:i
+            'end_time'       => 'nullable',
             'price'          => 'nullable|numeric',
             'note'           => 'nullable|string',
-            'whatsapp_text'  => 'nullable|array',
+            
+            // NUEVOS CAMPOS
+            'status'         => 'nullable|string|in:pending,waiting_payment,paid,confirmed', 
+            'whatsapp_text'  => 'nullable|array', // Lo validamos como array porque enviaremos un JSON
+            'voucher_path'   => 'nullable|string',
         ]);
 
         $brunch->update($validated);

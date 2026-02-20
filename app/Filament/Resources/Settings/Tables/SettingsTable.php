@@ -19,10 +19,10 @@ class SettingsTable
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->label('Name')
+                    ->label('nombre')
                     ->searchable(),
                 TextColumn::make('phone')
-                    ->label('Phone')
+                    ->label('celular')
                     ->numeric(),
                 TextColumn::make('start_time')
                     ->label('Start Time'),

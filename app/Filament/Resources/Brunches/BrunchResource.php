@@ -9,6 +9,7 @@ use App\Filament\Resources\Brunches\Schemas\BrunchForm;
 use App\Filament\Resources\Brunches\Tables\BrunchesTable;
 use App\Models\Brunch;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -17,6 +18,8 @@ use Filament\Tables\Table;
 class BrunchResource extends Resource
 {
     protected static ?string $model = Brunch::class;
+    protected static UnitEnum|string|null $navigationGroup = 'Reservas';
+    protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCake;
 
