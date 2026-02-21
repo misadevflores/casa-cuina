@@ -43,18 +43,14 @@ class CustomLinkForm
                                         //     ->searchable()
                                         //     ->live()
                                         //     ->required(),
-                                        IconPickerField::make('icon')
-                                            ->label('Select an Icon')
-                                            ->searchable()
-                                            ->live()
-                                            // ->sets(['lucide'])
-                                            // ->preload() // Carga los iconos al abrir para evitar que se rompa el layout
-                                            ->modalSize('4xl')
-                                            ->columns([
-                                                'default' => 4,
-                                                'lg' => 8,
-                                            ])
-                                            ->required(),
+                                     IconPickerField::make('icon')
+    ->label('Select an Icon')
+    ->searchable()
+    ->columns([
+        'default' => 5,
+        'lg' => 10,
+    ]),
+    //->modalWidth(\Filament\Support\Enums\MaxWidth::FourExtraLarge),// Uso correcto de Enum en v4
 
 
                                         TextInput::make('url')

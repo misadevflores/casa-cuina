@@ -114,53 +114,59 @@ class AdminPanelProvider extends PanelProvider
             ])
             //   acomodando  los icono de lucide
            ->renderHook(
-            'panels::head.done',
-            fn () => new HtmlString('
-                <style>
-                    /* 1. Ataca a cualquier SVG que esté dentro del buscador o el picker */
-                    .fi-icon-picker-field-option-icon svg,
-                    .fi-icon-picker-field-preview-icon svg,
-                    .fi-modal svg, 
-                    [class*="filament-icon-picker"] svg {
-                        width: 24px !important;
-                        height: 24px !important;
-                        max-width: 24px !important;
-                        max-height: 24px !important;
-                        display: block;
-                    }
+    'panels::head.done',
+    fn () => new HtmlString('
+        <style>
+            /* 1. CORRECCIÓN DE LA LUPA GIGANTE EN EL BUSCADOR */
+            .fi-modal-content svg, 
+            .fi-modal-content .fi-input-wrapper svg,
+            .fi-icon-picker-field-options svg {
+                width: 20px !important;
+                height: 20px !important;
+                max-width: 20px !important;
+                max-height: 20px !important;
+                display: inline-block !important;
+            }
 
-                    /* 2. Forzar cuadrícula en el modal del plugin de Wallace Martins */
-                    .fi-modal-content .grid, 
-                    .fi-icon-picker-field-options {
-                        display: grid !important;
-                        grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)) !important;
-                        gap: 12px !important;
-                        padding: 1rem !important;
-                    }
+            /* 2. FORZAR CUADRÍCULA (GRID) DEL PICKER */
+            /* El plugin usa a veces estas clases en v4 */
+            .fi-icon-picker-field-options, 
+            div[class*="icon-picker"] .grid {
+                display: grid !important;
+                grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)) !important;
+                gap: 8px !important;
+                max-height: 400px;
+                overflow-y: auto;
+                padding: 10px !important;
+            }
 
-                    /* 3. Evitar que el buscador se rompa */
-                    .fi-modal-content input {
-                        margin-bottom: 1.5rem !important;
-                    }
+            /* 3. ESTILO DE LOS BOTONES DE ICONO */
+            .fi-icon-picker-field-option {
+                width: 44px !important;
+                height: 44px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                border-radius: 8px !important;
+                border: 1px solid #e5e7eb !important;
+                background: #ffffff;
+                transition: all 0.2s;
+            }
 
-                    /* 4. Estilo para el botón del icono (evita que el botón sea gigante) */
-                    .fi-icon-picker-field-option {
-                        aspect-ratio: 1 / 1 !important;
-                        display: flex !important;
-                        align-items: center !important;
-                        justify-content: center !important;
-                        border: 1px solid #e5e7eb !important;
-                        border-radius: 0.5rem !important;
-                        transition: all 0.2s;
-                    }
+            .fi-icon-picker-field-option:hover {
+                background-color: #f9fafb !important;
+                border-color: #f59e0b !important; /* Color Amber de tu tema */
+                color: #f59e0b !important;
+            }
 
-                    .fi-icon-picker-field-option:hover {
-                        background-color: #f3f4f6 !important;
-                        border-color: #d1d5db !important;
-                    }
-                </style>
-            ')
-        )
+            /* 4. AJUSTE PARA EL INPUT DE BÚSQUEDA */
+            .fi-modal-content input[type="search"] {
+                width: 100% !important;
+                margin-bottom: 20px !important;
+            }
+        </style>
+    ')
+)
             // Optimización para Restaurantes:
             ->sidebarCollapsibleOnDesktop() // Maximiza el espacio para ver tablas de pedidos
             ->databaseNotifications()       // ¡Vital para recibir avisos de nuevos pedidos!
