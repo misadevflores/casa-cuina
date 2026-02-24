@@ -36,21 +36,16 @@ class CustomLinkForm
                                             ->live()
                                             ->maxLength(255),
 
-                                        // IconPicker::make('icon')
-                                        //     ->label('Icono')
-                                        //     ->placeholder('Selecciona un icono')
-                                        //     ->sets(['lucide'])
-                                        //     ->searchable()
-                                        //     ->live()
-                                        //     ->required(),
-                                     IconPickerField::make('icon')
-    ->label('Select an Icon')
-    ->searchable()
-    ->columns([
-        'default' => 5,
-        'lg' => 10,
-    ]),
-    //->modalWidth(\Filament\Support\Enums\MaxWidth::FourExtraLarge),// Uso correcto de Enum en v4
+                                      // Cambia IconPickerField por IconPicker
+                                        IconPickerField::make('icon')
+                                            ->label('Selecciona un icono')
+                                            ->modalSize('6xl') 
+                                            ->placeholder('Choose an icon...')
+                                            // Asegúrate de que el set 'lucide' esté instalado en tu proyecto
+                                            ->searchable(true)
+                                            ->showSetFilter(true)
+                                            ->required(),
+                                
 
 
                                         TextInput::make('url')
@@ -59,13 +54,23 @@ class CustomLinkForm
                                             ->url()
                                             // ->default('#')
                                             ->required()
+                                            ->prefixIcon('heroicon-m-link') // Añade un icono de Heroicons
+                                            ->helperText('Copia y pega el link a donde quiera que se redirija')
                                             ->maxLength(255),
 
                                        
 
-                                        Toggle::make('is_active')
-                                            ->label('Activo')
-                                            ->default(true),
+                                      Select::make('variant')
+                                            ->label('Tipo de color')
+                                            ->options([
+                                                'light' => 'Light (Claro)',
+                                                'black' => 'Black (Oscuro)',
+                                            ])
+                                            ->default('light')
+                                            ->live()
+                                            ->helperText('Determina el color del botón o del icono en la interfaz pública.')
+                                            ->hint('Visualización')
+                                            ->hintIcon('heroicon-m-paint-brush'),
 
                                         TextInput::make('order')
                                             ->label('Orden')
@@ -73,17 +78,14 @@ class CustomLinkForm
                                             ->default(0),
 
                                         Toggle::make('type')
-                                            ->label('Tipo')
+                                            ->label('Tipo  (interno/externo')
                                             ->default(true),
 
-                                        Select::make('variant')
-                                            ->label('Variante')
-                                            ->options([
-                                                'light' => 'Light',
-                                                'black' => 'Black',
-                                            ])
-                                            ->default('light')
-                                            ->live(),
+                                        Toggle::make('is_active')
+                                            ->label('Activo')
+                                            ->default(true),
+
+                                       
                                     ]),
                             ]),
 

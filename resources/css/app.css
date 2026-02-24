@@ -1,3 +1,6 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Icon Picker Plugin Styles */
+@source '../../vendor/wallacemartinss/filament-icon-picker/resources/views/**/*';

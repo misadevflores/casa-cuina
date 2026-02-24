@@ -8,7 +8,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ReorderAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-
+use Wallacemartinss\FilamentIconPicker\Tables\Columns\IconPickerColumn;
 class CustomLinksTable
 {
     public static function configure(Table $table): Table
@@ -17,8 +17,8 @@ class CustomLinksTable
             ->reorderable('order')
             ->defaultSort('order', 'asc')
             ->columns([
-                TextColumn::make('icon')
-                    ->label('Icono')
+                IconPickerColumn::make('icon')
+                    ->label('Icon')
                     ->sortable()
                     ->searchable(),
                     // ->icon(),

@@ -14,7 +14,7 @@
         "laravel/sanctum": "^4.3",
         "laravel/tinker": "^2.9",
         "mallardduck/blade-lucide-icons": "^1.26",
-        "wallacemartinss/filament-icon-picker": "^1.4",
+        "wallacemartinss/filament-icon-picker": "1.4",
         "wallacemartinss/filament-whatsapp-conector": "^1.0"
     },
     "require-dev": {
